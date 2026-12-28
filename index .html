@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ARVION</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#101d33;--bg:#f7f4ee;--card:#fffdf9;--ink:#101d33;--muted:#687083;--line:#e4ddcf;--gold:#c9ae7c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--navy)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1526;--card:#15213a;--ink:#f4f0e8;--muted:#9da6ba;--line:#293650;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1526;--card:#15213a;--ink:#f4f0e8;--muted:#9da6ba;--line:#293650;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.45 Manrope,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:auto;background:var(--bg)}
+header{background:var(--navy);color:#f7f4ee;padding:14px 18px 18px;border-bottom:1px solid var(--gold)}
+.brand{font:600 24px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;color:var(--gold)}
+.slogan{font-size:12px;opacity:.75}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font:600 30px 'Cormorant Garamond',Georgia,serif;margin-top:12px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:40px}
+.gold{background:var(--gold);color:#101d33;border-radius:10px;padding:8px 14px;font-weight:700}
+.line{border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tools{padding:12px 16px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+.chips button{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:4px 13px;font-size:13px}
+.chips .on{background:var(--navy);color:#f7f4ee;border-color:var(--gold)}
+main{flex:1;overflow-y:auto;padding:0 16px 16px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700;border:1px solid var(--gold)}
+.grow{flex:1;min-width:0}
+small{display:block;color:var(--muted);font-size:13px}
+.st{font-size:12px;border-bottom:2px solid var(--gold);white-space:nowrap}
+.note{font-size:12px;color:var(--muted);padding:8px 0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--navy);color:#aab2c3}
+nav button{font-size:15px;font-weight:600;padding:16px 2px;min-height:64px}
+nav .on{color:var(--gold);font-weight:700}
+#sheet{position:fixed;inset:0;background:#050a14aa;display:none;align-items:flex-end;justify-content:center;z-index:5}
+#panel{background:var(--bg);width:100%;max-width:480px;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#panel h2{font:600 26px 'Cormorant Garamond',Georgia,serif}
+label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+.actions{display:flex;gap:8px;margin-top:16px}.actions>*{flex:1;text-align:center}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:448px;margin:auto;background:var(--gold);color:#101d33;padding:11px;border-radius:10px;text-align:center;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="row"><div><div class="brand">ARVION</div><div class="slogan">Your business, simplified.</div></div><div style="display:flex;gap:6px"><button class="line" data-lang></button><button class="line" id="mode"></button></div></div>
+ <div class="row"><h1></h1><button class="gold" id="add"></button></div>
+</header>
+<div class="tools"><select id="cur" aria-label="Currency"><option value="TRY">₺ TRY</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select><input id="q" type="search"><div class="chips" id="seg"></div><div class="chips" id="chips"></div></div>
+<main><div class="note" id="note"></div><div id="list"></div><button class="line" id="out" style="margin-top:20px;width:100%"></button></main>
+<nav id="nav"></nav>
+</div>
+<div id="sheet"><div id="panel"></div></div>
+<div id="login" style="position:fixed;inset:0;z-index:8;background:var(--navy);color:#f7f4ee;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:28px;overflow-y:auto">
+ <div class="row"><div class="brand">ARVION</div><button class="line" data-lang></button></div><h2 id="l_title"></h2>
+ <p id="l_info" style="font-size:13px"></p>
+ <input id="l_mail" type="email" autocomplete="username" autocapitalize="off" style="color:var(--ink)">
+ <input id="l_pass" type="password" autocomplete="current-password" style="color:var(--ink)">
+ <button class="gold" id="l_go"></button><button id="l_skip"></button>
+</div>
+<div id="toast" role="status"></div>
+<script>
+// DİL: İngilizce eklemek için "tr" bloğunun yanına "en" bloğu ekleyin.
+const TEXT={tr:{title:'Müşteriler',add:'+ Yeni müşteri',search:'İsim, telefon veya hizmet ara',all:'Tümü',lead:'Yeni talep',offer:'Teklif verildi',active:'Aktif',done:'Tamamlandı',
+demo:'Örnek veri',own:'Deneme kayıtlarım',demoNote:'Bunlar hayali müşteriler. Değişiklikler sayfa yenilenince sıfırlanır.',ownNote:'Kayıtlar yalnızca bu tarayıcıda, şifresiz tutulur. Gerçek müşteri bilgisi girmeyin.',
+empty:'Henüz kayıt yok. “+ Yeni müşteri” ile ekleyin.',none:'Aramanıza uyan kayıt yok.',name:'Ad soyad / firma',phone:'Telefon',service:'Hizmet',status:'Durum',memo:'Not',
+save:'Kaydet',saved:'Kaydedildi',cancel:'Vazgeç',edit:'Düzenle',del:'Sil',sure:'Silmeyi onayla',deleted:'Silindi',close:'Kapat',need:'Lütfen ad yazın',fail:'Tarayıcı kaydı tutamadı; sayfa kapanınca silinir',
+soon:'Bu bölüm henüz çalışmıyor',svcTitle:'Hizmetler',rT:'Gelir raporu',paidOn:'Ödeme alındığı tarih (alındıysa)',rTotal:'Toplam tahsilat',rMonth:'Bu ay',rWait:'Ödeme bekleyen',rSix:'Son 6 ay',rNote:'Ödemeyi, kabul edilen teklifi açıp tarih girerek kaydedin. Vergi veya muhasebe raporu değildir.',paidBad:'Ödeme için durum “Kabul edildi” olmalı, tarih ileri olamaz',pT:'Panel',pCust:'Müşteri',pActive:'Aktif müşteri',pWait:'Yanıt bekleyen teklif',pSum:'Kabul edilen teklifler',pDue:'Bugün ve geciken takipler',pNone:'Bugün için bekleyen takip yok.',follow:'Takip',rd:'Takip tarihi (isteğe bağlı)',rn:'Takip notu',late:'Gecikti',today:'Bugün',fdone:'Takip yapıldı',fdoneMsg:'Takip kapatıldı',qTitle:'Teklifler',qAdd:'+ Yeni teklif',qEdit:'Teklifi düzenle',qSearch:'Müşteri veya hizmet ara',qEmpty:'Henüz teklif yok. “+ Yeni teklif” ile hazırlayın.',qNote:'Teklifler müşteriye otomatik gönderilmez. Durumu siz güncellersiniz.',customer:'Müşteri',draft:'Taslak',sent:'Gönderildi',yes:'Kabul edildi',no:'Reddedildi',qNeed:'Müşteri, hizmet ve geçerli bir tutar seçin',qFirst:'Önce bir müşteri ve bir hizmet ekleyin',pick:'Seçin',myQ:'Teklifler',myS:'Hizmetlerim',total:'Kabul edilen toplam',svcAdd:'+ Yeni hizmet',svcEdit:'Hizmeti düzenle',svcSearch:'Hizmet ara',svcName:'Hizmet adı',price:'Fiyat (₺)',svcEmpty:'Henüz hizmet yok. “+ Yeni hizmet” ile ekleyin.',svcNeed:'Hizmet adı ve geçerli bir fiyat yazın',svcDemo:'Bunlar örnek fiyatlar. Değişiklikler sayfa yenilenince sıfırlanır.',svcOwn:'Kayıtlar yalnızca bu tarayıcıda, şifresiz tutulur.',nav:['Panel','Müşteriler','Teklifler','Raporlar']}};
+TEXT.en={loc:'en-GB',title:'Customers',add:'+ New customer',search:'Search name, phone or service',all:'All',lead:'New lead',offer:'Quoted',active:'Active',done:'Completed',demo:'Sample data',own:'My test records',demoNote:'These customers are fictional. Changes reset when the page reloads.',ownNote:'Records are stored unencrypted in this browser only. Do not enter real customer data.',empty:'No records yet. Add one with “+ New customer”.',none:'Nothing matches your search.',name:'Full name / company',phone:'Phone',service:'Service',status:'Status',memo:'Note',save:'Save',saved:'Saved',cancel:'Cancel',edit:'Edit',del:'Delete',sure:'Confirm delete',deleted:'Deleted',close:'Close',need:'Please enter a name',fail:'The browser could not store this; it will be lost when closed',soon:'This section does not work yet',
+svcTitle:'Services',rT:'Income report',paidOn:'Payment date (if paid)',rTotal:'Total collected',rMonth:'This month',rWait:'Awaiting payment',rSix:'Last 6 months',rNote:'Record a payment by opening an accepted quote and entering a date. This is not a tax or accounting report.',paidBad:'Payment needs status “Accepted” and a date that is not in the future',pT:'Dashboard',pCust:'Customers',pActive:'Active customers',pWait:'Quotes awaiting reply',pSum:'Accepted quotes',pDue:'Due and overdue follow-ups',pNone:'No follow-ups due today.',follow:'Follow-up',rd:'Follow-up date (optional)',rn:'Follow-up note',late:'Overdue',today:'Today',fdone:'Mark as followed up',fdoneMsg:'Follow-up closed',qTitle:'Quotes',qAdd:'+ New quote',qEdit:'Edit quote',qSearch:'Search customer or service',qEmpty:'No quotes yet. Create one with “+ New quote”.',qNote:'Quotes are not sent automatically. You update the status.',customer:'Customer',draft:'Draft',sent:'Sent',yes:'Accepted',no:'Declined',qNeed:'Choose a customer, a service and a valid amount',qFirst:'Add a customer and a service first',pick:'Choose',myQ:'Quotes',myS:'My services',total:'Accepted total',svcAdd:'+ New service',svcEdit:'Edit service',svcSearch:'Search services',svcName:'Service name',price:'Price (₺)',svcEmpty:'No services yet. Add one with “+ New service”.',svcNeed:'Enter a service name and a valid price',svcDemo:'These are sample records. Changes reset when the page reloads.',svcOwn:'Records are stored unencrypted in this browser only.',nav:['Dashboard','Customers','Quotes','Reports'],
+l1:'Sign up with your phone number',l1i:'Demo screen: no SMS is sent and your number is not saved. Do not enter a real number.',lgo:'Get code',lskip:'Skip sign-up',l2:'Verification code',l2i:'No SMS was sent. Demo code: 123456',lcode:'6-digit code',lver:'Verify',lbad:'Enter a number of valid length',lcbad:'Wrong code',ldone:'Demo sign-up complete'};
+Object.assign(TEXT.tr,{loc:'tr-TR',l1:'Telefon numaranızla kayıt olun',l1i:'Deneme ekranı: SMS gönderilmez ve numaranız kaydedilmez. Gerçek numara yazmayın.',lgo:'Kod iste',lskip:'Kaydı atla',l2:'Doğrulama kodu',l2i:'SMS gönderilmedi. Deneme kodu: 123456',lcode:'6 haneli kod',lver:'Doğrula',lbad:'Geçerli uzunlukta bir numara yazın',lcbad:'Kod hatalı',ldone:'Deneme kaydı tamamlandı'});
+Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda saklanır.',svcOwn:'Kayıtlar veritabanınızda saklanır.',saving:'Kaydediliyor…',fail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',l1:'Giriş yapın',l1i:'Deneme sürümü. Gerçek müşteri bilgisi girmeyin.',mail:'E-posta',pass:'Şifre',lgo:'Giriş yap',lskip:'Örnek verilerle gez',lbad:'E-posta ve şifre yazın',lcbad:'E-posta veya şifre hatalı',lnet:'Bağlanılamadı. Sayfayı yenileyip yeniden deneyin.',logout:'Çıkış yap'});
+Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out'});
+let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
+const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
+const demo=[
+ {id:1,name:'Elif Örnek',phone:'0500 000 00 01',service:'Düğün fotoğrafçılığı',status:'offer',memo:'Haziran düğünü'},
+ {id:2,name:'Deniz Deneme',phone:'0500 000 00 02',service:'İngilizce özel ders',status:'active',memo:'Salı akşamları'},
+ {id:3,name:'Örnek Organizasyon',phone:'0500 000 00 03',service:'Kurumsal etkinlik',status:'lead',memo:''},
+ {id:4,name:'Can Misal',phone:'0500 000 00 04',service:'İşletme danışmanlığı',status:'done',memo:''},
+ {id:5,name:'Işıl Taslak',phone:'0500 000 00 05',service:'Gelin makyajı',status:'active',memo:'Prova yapılacak'}];
+let own=[];
+let mode='demo',filter='all',tab=0;
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+[[0,0,'Teklifi sor'],[2,-2,'Tarihi netleştir'],[4,3,'Prova saati']].forEach(([i,n,t])=>{demo[i].rd=day(n);demo[i].rn=t});
+const due=d=>(d<day(0)?T.late+': ':d===day(0)?T.today+': ':T.follow+': ')+new Date(d+'T12:00').toLocaleDateString(T.loc);
+const SKEY='arvion_own_services_v1';
+const demoSvc=[{id:1,name:'Düğün fotoğraf çekimi',price:15000},{id:2,name:'Özel ders (60 dakika)',price:900},{id:3,name:'Gelin makyajı',price:6000},{id:4,name:'Danışmanlık seansı',price:2500}];
+let ownSvc=[];
+const svc=()=>mode==='demo'?demoSvc:ownSvc;
+const QKEY='arvion_own_quotes_v1', QS=['draft','sent','yes','no'];
+let sub='q',qf='all';
+const demoQ=[{id:1,cust:'Elif Örnek',service:'Düğün fotoğraf çekimi',price:15000,status:'sent',date:'2026-12-20',memo:''},{id:2,cust:'Deniz Deneme',service:'Özel ders (60 dakika)',price:900,status:'yes',date:'2026-12-22',memo:''}];
+let ownQ=[];
+const quotes=()=>mode==='demo'?demoQ:ownQ;
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
+demoQ[1].paid=ago(3);demoQ.push({id:3,cust:'Can Misal',service:'Danışmanlık seansı',price:2500,status:'yes',date:ago(45),paid:ago(40),memo:''});
+let cur='TRY';try{cur=localStorage.getItem('arvion_cur')||'TRY'}catch(e){}
+const money=n=>new Intl.NumberFormat(T.loc,{style:'currency',currency:cur,maximumFractionDigits:2}).format(n);
+const $=id=>document.getElementById(id), data=()=>mode==='demo'?demo:own;
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const low=s=>String(s).toLocaleLowerCase(T.loc);
+let timer;function toast(m){$('toast').textContent=m;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',2500)}
+// ---- BULUT BAĞLANTISI (Supabase) ----
+// Aşağıdaki anahtar herkese açık türdendir. Kayıtları giriş şartı ve veritabanındaki kilit korur.
+const SB='https://hvizdupysbovipztgzin.supabase.co', PK='sb_publishable_PVi3IRM3WMLzy3_pFxBQEA_Vd9uUW3X', SS='arvion_session';
+var session=null;try{session=JSON.parse(localStorage.getItem(SS))}catch(e){}
+function keep(s){session=s;try{s?localStorage.setItem(SS,JSON.stringify(s)):localStorage.removeItem(SS)}catch(e){}}
+async function auth(grant,body){
+ const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok){const e=new Error('auth');e.status=r.status;throw e}
+ const j=await r.json();keep({a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
+}
+function signOut(){keep(null);own=[];ownSvc=[];ownQ=[];snap={};mode='demo';tab=0;close();$('login').style.display='flex';render()}
+async function api(method,path,body){
+ if(!session){signOut();throw new Error('session')}
+ if(Date.now()>session.x){try{await auth('refresh_token',{refresh_token:session.r})}catch(e){if(e.status)signOut();throw e}}
+ const r=await fetch(SB+'/rest/v1/'+path,{method,headers:{apikey:PK,Authorization:'Bearer '+session.a,'Content-Type':'application/json',Prefer:'return=representation'},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw new Error(r.status);
+ return r.json();
+}
+const TABLES={
+ customers:{list:()=>own,order:'name',out:c=>({name:c.name,phone:c.phone||'',service:c.service||'',status:c.status,memo:c.memo||'',follow_date:c.rd||null,follow_note:c.rn||''}),
+  in:r=>({id:r.id,name:r.name,phone:r.phone||'',service:r.service||'',status:r.status,memo:r.memo||'',rd:r.follow_date||'',rn:r.follow_note||''})},
+ services:{list:()=>ownSvc,order:'name',out:s=>({name:s.name,price:s.price}),in:r=>({id:r.id,name:r.name,price:Number(r.price)})},
+ quotes:{list:()=>ownQ,order:'created_at.desc',out:q=>({customer_name:q.cust,service_name:q.service,price:q.price,status:q.status,paid_on:q.paid||null,memo:q.memo||''}),
+  in:r=>({id:r.id,cust:r.customer_name,service:r.service_name,price:Number(r.price),status:r.status,paid:r.paid_on||'',memo:r.memo||'',date:r.created_at})}};
+let snap={};
+async function load(){
+ const names=Object.keys(TABLES),res=await Promise.all(names.map(n=>api('GET',n+'?select=*&order='+TABLES[n].order)));
+ const rows={};names.forEach((n,i)=>{rows[n]=res[i].map(TABLES[n].in);snap[n]=new Map(rows[n].map(x=>[x.id,JSON.stringify(TABLES[n].out(x))]))});
+ own=rows.customers;ownSvc=rows.services;ownQ=rows.quotes;
+}
+async function sync(){
+ for(const n in TABLES){
+  const t=TABLES[n],old=snap[n],now=[...t.list()],ids=new Set(now.map(x=>x.id));
+  for(const x of now){const row=t.out(x),s=JSON.stringify(row);
+   if(!old.has(x.id))await api('POST',n,{id:x.id,...row,...(n==='quotes'?{currency:cur}:{})});
+   else if(old.get(x.id)!==s){if(!(await api('PATCH',n+'?id=eq.'+x.id,row)).length)throw new Error('missing')}
+   else continue;
+   old.set(x.id,s)}
+  for(const id of [...old.keys()])if(!ids.has(id)){await api('DELETE',n+'?id=eq.'+id);old.delete(id)}
+ }
+}
+let chain=Promise.resolve();
+function persist(msg){
+ render();
+ if(mode!=='own')return toast(msg);
+ toast(T.saving);
+ chain=chain.then(async()=>{try{await sync();toast(msg)}catch(e){if(!session)return;try{await load()}catch(_){}toast(T.fail);render()}});
+}
+async function enter(){
+ await load();mode='own';tab=0;filter=qf='all';$('login').style.display='none';render();
+}
+function render(){
+ $('out').style.display=session&&tab===0?'':'none';
+ $('cur').style.display=tab===0?'':'none';
+ const home=tab===0||tab===3;$('q').style.display=$('add').style.display=home?'none':'';
+ if(tab===3){
+  $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.rT;$('note').textContent=T.rNote;$('seg').style.display=$('chips').style.display='none';
+  [...$('nav').children].forEach((b,i)=>b.className=i===3?'on':'');
+  const yes=quotes().filter(x=>x.status==='yes'),paid=yes.filter(x=>x.paid),sum=a=>a.reduce((s,x)=>s+x.price,0);
+  const months=[0,1,2,3,4,5].map(i=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.toLocaleDateString('en-CA').slice(0,7);return{l:d.toLocaleDateString(T.loc,{month:'long',year:'numeric'}),v:sum(paid.filter(x=>x.paid.startsWith(k)))}});
+  const max=Math.max(1,...months.map(m=>m.v)),row=(l,v)=>`<div class="item"><span class="grow">${l}</span><b style="font-size:18px">${money(v)}</b></div>`;
+  $('list').innerHTML=row(T.rMonth,months[0].v)+row(T.rTotal,sum(paid))+row(T.rWait,sum(yes.filter(x=>!x.paid)))+`<h2 style="font:600 22px 'Cormorant Garamond',Georgia,serif;margin-top:20px">${T.rSix}</h2>`+months.map(m=>`<div style="padding:8px 0"><div class="row"><small>${m.l}</small><small>${money(m.v)}</small></div><div style="height:8px;border-radius:4px;background:var(--gold);width:${m.v/max*100}%"></div></div>`).join('');return}
+ if(home){
+  $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.pT;$('note').textContent=T[mode==='demo'?'svcDemo':'svcOwn'];$('seg').style.display=$('chips').style.display='none';
+  [...$('nav').children].forEach((b,i)=>b.className=i===0?'on':'');
+  const card=(go,l,v)=>`<button class="item" data-go="${go}"><span class="grow">${l}</span><b style="font-size:20px">${v}</b></button>`;
+  const dl=data().filter(c=>c.rd&&c.rd<=day(0)).sort((a,b)=>a.rd.localeCompare(b.rd));
+  $('list').innerHTML=card(1,T.pCust,data().length)+card(1,T.pActive,data().filter(c=>c.status==='active').length)+card(2,T.pWait,quotes().filter(x=>x.status==='sent').length)+card(2,T.pSum,money(quotes().filter(x=>x.status==='yes').reduce((a,x)=>a+x.price,0)))+`<h2 style="font:600 22px 'Cormorant Garamond',Georgia,serif;margin-top:20px">${T.pDue}</h2>`+(dl.map(c=>`<button class="item" data-c="${c.id}"><span class="grow"><b>${esc(c.name)}</b><small>${esc(c.rn)}</small><small>${due(c.rd)}</small></span></button>`).join('')||`<p class="note">${T.pNone}</p>`);return}
+ const s2=tab===2&&sub==='s';
+ $('seg').innerHTML=tab===2?['q','s'].map(k=>`<button data-v="${k}" class="${k===sub?'on':''}">${k==='q'?T.myQ:T.myS}</button>`).join(''):'';$('seg').style.display=tab===2?'':'none';
+ if(tab===2&&sub==='q'){
+  $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.qTitle;$('add').textContent=T.qAdd;$('q').placeholder=T.qSearch;$('chips').style.display='';
+  $('note').textContent=T.qNote+' '+T[mode==='demo'?'svcDemo':'svcOwn']+' '+T.total+': '+money(quotes().filter(x=>x.status==='yes').reduce((a,x)=>a+x.price,0));
+  [...$('nav').children].forEach((b,i)=>b.className=i===tab?'on':'');
+  $('chips').innerHTML=['all',...QS].map(s=>`<button data-f="${s}" class="${s===qf?'on':''}">${T[s]} ${quotes().filter(x=>s==='all'||x.status===s).length}</button>`).join('');
+  const k=low($('q').value.trim());
+  $('list').innerHTML=quotes().filter(x=>(qf==='all'||x.status===qf)&&low(x.cust+' '+x.service).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.cust)}</b><small>${esc(x.service)}</small><small>${new Date(x.date).toLocaleDateString(T.loc)}</small></span><span><b>${money(x.price)}</b><br><span class="st">${T[x.status]}</span></span></button>`).join('')||`<p class="note">${quotes().length?T.none:T.qEmpty}</p>`;return}
+ $('chips').style.display='';
+ $('mode').textContent=T[mode]+' ⇄';$('note').textContent=s2?T[mode==='demo'?'svcDemo':'svcOwn']:T[mode+'Note'];
+ document.querySelector('h1').textContent=s2?T.svcTitle:T.title;$('add').textContent=s2?T.svcAdd:T.add;$('q').placeholder=s2?T.svcSearch:T.search;$('chips').style.display=s2?'none':'';
+ [...$('nav').children].forEach((b,i)=>b.className=i===tab?'on':'');
+ if(s2){const k=low($('q').value.trim());$('list').innerHTML=svc().filter(x=>low(x.name).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.name)}</b></span><b>${money(x.price)}</b></button>`).join('')||`<p class="note">${svc().length?T.none:T.svcEmpty}</p>`;return}
+ $('chips').innerHTML=['all','follow',...STATUS].map(s=>`<button data-f="${s}" class="${s===filter?'on':''}">${T[s]} ${s==='all'?data().length:data().filter(c=>s==='follow'?c.rd:c.status===s).length}</button>`).join('');
+ const q=low($('q').value.trim());
+ const rows=data().filter(c=>(filter==='all'||(filter==='follow'?c.rd:c.status===filter))&&low(c.name+' '+c.phone+' '+c.service).includes(q));
+ if(filter==='follow')rows.sort((a,b)=>a.rd.localeCompare(b.rd));
+ $('list').innerHTML=rows.map(c=>`<button class="item" data-id="${c.id}"><span class="av">${esc(c.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toLocaleUpperCase('tr'))}</span><span class="grow"><b>${esc(c.name)}</b><small>${esc(c.service)}</small>${c.rd?`<small>${due(c.rd)}</small>`:''}</span><span class="st">${T[c.status]}</span></button>`).join('')||`<p class="note">${data().length?T.none:T.empty}</p>`;
+}
+const open=html=>{$('panel').innerHTML=html;$('sheet').style.display='flex'}, close=()=>$('sheet').style.display='none';
+function detail(c){
+ open(`<h2>${esc(c.name)}</h2><span class="st">${T[c.status]}</span>${['phone','service','memo'].map(k=>`<label>${T[k]}</label><div>${esc(c[k])||'-'}</div>`).join('')}
+ ${c.rd?`<label>${due(c.rd)}</label><div>${esc(c.rn)||'-'}</div><button class="line" id="f">${T.fdone}</button>`:''}
+ <div class="actions"><button class="gold" id="e">${T.edit}</button><button class="line" id="d">${T.del}</button><button class="line" id="x">${T.close}</button></div>`);
+ $('e').onclick=()=>form(c);if(c.rd)$('f').onclick=()=>{c.rd=c.rn='';close();persist(T.fdoneMsg)};$('x').onclick=close;
+ let armed=false;$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}data().splice(data().indexOf(c),1);close();persist(T.deleted)};
+}
+function form(c){
+ const v=c||{status:'lead'};
+ open(`<h2>${c?T.edit:T.add.slice(2)}</h2>${['name','phone','service'].map(k=>`<label for="f_${k}">${T[k]}</label><input id="f_${k}" type="${k==='phone'?'tel':'text'}" value="${esc(v[k])}">`).join('')}
+ <label for="f_status">${T.status}</label><select id="f_status">${STATUS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select>
+ <label for="f_memo">${T.memo}</label><textarea id="f_memo" rows="2">${esc(v.memo)}</textarea>
+ <label for="f_rd">${T.rd}</label><input id="f_rd" type="date" style="min-height:46px" value="${esc(v.rd)}"><label for="f_rn">${T.rn}</label><input id="f_rn" value="${esc(v.rn)}">
+ <div class="actions"><button class="line" id="x">${T.cancel}</button><button class="gold" id="s">${T.save}</button></div>`);
+ $('x').onclick=close;
+ $('s').onclick=()=>{const n={};['name','phone','service','status','memo','rd','rn'].forEach(k=>n[k]=$('f_'+k).value.trim());
+  if(!n.name)return toast(T.need);
+  if(c){if(c.name!==n.name)quotes().forEach(x=>{if(x.cust===c.name)x.cust=n.name});Object.assign(c,n)}else{data().unshift({id:crypto.randomUUID(),...n});filter='all';$('q').value=''}
+  close();persist(T.saved)};
+}
+$('q').oninput=render;
+function svcForm(x){
+ open(`<h2>${x?T.svcEdit:T.svcAdd.slice(2)}</h2><label for="s_name">${T.svcName}</label><input id="s_name" value="${esc(x&&x.name)}"><label for="s_price">${T.price.replace('₺',cur)}</label><input id="s_price" type="number" inputmode="decimal" min="0" value="${x?x.price:''}"><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ $('x').onclick=close;
+ let armed=false;if(x)$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}svc().splice(svc().indexOf(x),1);close();persist(T.deleted)};
+ $('s').onclick=()=>{const name=$('s_name').value.trim(),raw=$('s_price').value,price=Number(raw);
+  if(!name||raw===''||!(price>=0))return toast(T.svcNeed);
+  if(x)Object.assign(x,{name,price});else{svc().unshift({id:crypto.randomUUID(),name,price});$('q').value=''}
+  close();persist(T.saved)};
+}
+function quoteForm(x){
+ if(!x&&(!data().length||!svc().length))return toast(T.qFirst);
+ const v=x||{status:'draft'};
+ const opts=(list,cur)=>(cur&&!list.includes(cur)?[cur,...list]:list).map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
+ const first=`<option value="">${T.pick}</option>`;
+ open(`<h2>${x?T.qEdit:T.qAdd.slice(2)}</h2><label for="t_c">${T.customer}</label><select id="t_c">${first}${opts(data().map(c=>c.name),v.cust)}</select><label for="t_s">${T.service}</label><select id="t_s">${first}${opts(svc().map(s=>s.name),v.service)}</select><label for="t_p">${T.price.replace('₺',cur)}</label><input id="t_p" type="number" inputmode="decimal" min="0" value="${x?x.price:''}"><label for="t_st">${T.status}</label><select id="t_st">${QS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select><label for="t_pd">${T.paidOn}</label><input id="t_pd" type="date" style="min-height:46px" value="${esc(v.paid)}"><label for="t_m">${T.memo}</label><textarea id="t_m" rows="2">${esc(v.memo)}</textarea><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ $('t_s').onchange=()=>{const f=svc().find(s=>s.name===$('t_s').value);if(f)$('t_p').value=f.price};
+ $('x').onclick=close;
+ let armed=false;if(x)$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}quotes().splice(quotes().indexOf(x),1);close();persist(T.deleted)};
+ $('s').onclick=()=>{const n={cust:$('t_c').value,service:$('t_s').value,price:Number($('t_p').value),status:$('t_st').value,paid:$('t_pd').value,memo:$('t_m').value.trim()};
+  if(!n.cust||!n.service||$('t_p').value===''||!(n.price>=0))return toast(T.qNeed);
+  if(n.paid&&(n.status!=='yes'||n.paid>day(0)))return toast(T.paidBad);
+  if(x)Object.assign(x,n);else{quotes().unshift({id:crypto.randomUUID(),date:new Date().toISOString(),...n});qf='all';$('q').value=''}
+  close();persist(T.saved)};
+}
+$('seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){sub=b.dataset.v;$('q').value='';render()}};
+$('add').onclick=()=>tab===2?(sub==='s'?svcForm():quoteForm()):form();
+$('mode').onclick=()=>{if(mode==='demo'&&!session){$('login').style.display='flex';return}mode=mode==='demo'?'own':'demo';filter='all';$('q').value='';render()};
+$('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){if(tab===2)qf=b.dataset.f;else filter=b.dataset.f;render()}};
+$('list').onclick=e=>{const g=e.target.closest('[data-go]');if(g){tab=Number(g.dataset.go);sub='q';qf=filter='all';$('q').value='';return render()}
+ const f=e.target.closest('[data-c]');if(f)return detail(data().find(c=>c.id==f.dataset.c));
+ const b=e.target.closest('[data-id]');if(!b)return;tab===2?(sub==='s'?svcForm(svc().find(x=>x.id==b.dataset.id)):quoteForm(quotes().find(x=>x.id==b.dataset.id))):detail(data().find(c=>c.id==b.dataset.id))};
+$('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
+$('nav').onclick=e=>{const i=[...$('nav').children].indexOf(e.target);if(i>-1&&i<4){tab=i;$('q').value='';render()}else if(i>-1)toast(T.soon)};
+$('l_skip').onclick=()=>{mode='demo';$('login').style.display='none';render()};
+$('l_go').onclick=async()=>{const email=$('l_mail').value.trim(),password=$('l_pass').value;
+ if(!email||!password)return toast(T.lbad);
+ $('l_go').disabled=true;
+ try{await auth('password',{email,password});$('l_pass').value='';await enter()}catch(e){toast(e.status===400?T.lcbad:T.lnet)}
+ $('l_go').disabled=false};
+$('out').onclick=()=>signOut();
+function paintLogin(){$('l_title').textContent=T.l1;$('l_info').textContent=T.l1i;$('l_mail').placeholder=T.mail;$('l_pass').placeholder=T.pass;$('l_go').textContent=T.lgo;$('l_skip').textContent=T.lskip;$('out').textContent=T.logout}
+function applyLang(){document.documentElement.lang=T===TEXT.en?'en':'tr';$('q').placeholder=T.search;$('nav').innerHTML=T.nav.map(n=>`<button>${n}</button>`).join('');document.querySelectorAll('[data-lang]').forEach(x=>x.textContent=T===TEXT.en?'Türkçe':'English');paintLogin();render()}
+document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{T=T===TEXT.en?TEXT.tr:TEXT.en;try{localStorage.setItem('arvion_lang',T===TEXT.en?'en':'tr')}catch(e){}applyLang()});
+$('cur').value=cur;$('cur').onchange=()=>{cur=$('cur').value;try{localStorage.setItem('arvion_cur',cur)}catch(e){}render()};
+applyLang();
+if(session){enter().catch(()=>toast(T.lnet))}
+</script>
+</body>
+</html>
