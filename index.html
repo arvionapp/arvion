@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ARVION">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#101d33">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +19,7 @@
 :root[data-theme=dark]{--bg:#0d1526;--card:#15213a;--ink:#f4f0e8;--muted:#9da6ba;--line:#293650;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{font:15px/1.45 Manrope,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+body{font:15px/1.45 Manrope,-apple-system,sans-serif;background:var(--navy);color:var(--ink)}
 #app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:auto;background:var(--bg)}
 header{background:var(--navy);color:#f7f4ee;padding:14px 18px 18px;border-bottom:1px solid var(--gold)}
 .brand{font:600 24px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;color:var(--gold)}
@@ -60,7 +60,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
  <div class="row"><h1></h1><button class="gold" id="add"></button></div>
 </header>
 <div class="tools"><label for="cur" id="cur_l" style="margin:0 0 4px"></label><select id="cur"><option value="TRY">₺ TRY</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select><input id="q" type="search"><div class="chips" id="seg"></div><div class="chips" id="chips"></div></div>
-<main><div class="note" id="note"></div><div id="list"></div><button class="line" id="out" style="margin-top:20px;width:100%"></button></main>
+<main><div class="note" id="note"></div><div id="list"></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="out" style="margin-top:4px;width:100%"></button></main>
 <nav id="nav"></nav>
 </div>
 <div id="sheet"><div id="panel"></div></div>
@@ -85,8 +85,8 @@ l1:'Sign up with your phone number',l1i:'Demo screen: no SMS is sent and your nu
 Object.assign(TEXT.tr,{loc:'tr-TR',l1:'Telefon numaranızla kayıt olun',l1i:'Deneme ekranı: SMS gönderilmez ve numaranız kaydedilmez. Gerçek numara yazmayın.',lgo:'Kod iste',lskip:'Kaydı atla',l2:'Doğrulama kodu',l2i:'SMS gönderilmedi. Deneme kodu: 123456',lcode:'6 haneli kod',lver:'Doğrula',lbad:'Geçerli uzunlukta bir numara yazın',lcbad:'Kod hatalı',ldone:'Deneme kaydı tamamlandı'});
 Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda saklanır.',svcOwn:'Kayıtlar veritabanınızda saklanır.',saving:'Kaydediliyor…',fail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',l1:'Giriş yapın',l1i:'Deneme sürümü. Gerçek müşteri bilgisi girmeyin.',mail:'E-posta',pass:'Şifre',lgo:'Giriş yap',lskip:'Örnek verilerle gez',lbad:'E-posta ve şifre yazın',lcbad:'E-posta veya şifre hatalı',lnet:'Bağlanılamadı. Sayfayı yenileyip yeniden deneyin.',logout:'Çıkış yap',paidNow:'Bugün ödendi'});
 Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out',paidNow:'Paid today'});
-Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',curQ:'Para birimi',price:'Fiyat'});
-Object.assign(TEXT.en,{curL:'Currency for new records',curQ:'Currency',price:'Price'});
+Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',who:'Giriş yapılan hesap',curQ:'Para birimi',price:'Fiyat'});
+Object.assign(TEXT.en,{curL:'Currency for new records',who:'Signed in as',curQ:'Currency',price:'Price'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -132,7 +132,7 @@ function keep(s){session=s;try{s?localStorage.setItem(SS,JSON.stringify(s)):loca
 async function auth(grant,body){
  const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(!r.ok){const e=new Error('auth');e.status=r.status;throw e}
- const j=await r.json();keep({a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
+ const j=await r.json();keep({m:(j.user&&j.user.email)||'',a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
 }
 function signOut(){keep(null);own=[];ownSvc=[];ownQ=[];snap={};mode='demo';tab=0;close();$('login').style.display='flex';render()}
 async function api(method,path,body){
@@ -176,7 +176,7 @@ async function enter(){
  await load();mode='own';tab=0;filter=qf='all';$('login').style.display='none';render();
 }
 function render(){
- $('out').style.display=session&&tab===0?'':'none';
+ $('out').style.display=session&&tab===0?'':'none';$('who').textContent=session&&session.m&&tab===0?T.who+': '+session.m:'';
  $('cur').style.display=$('cur_l').style.display=tab===0?'':'none';$('cur_l').textContent=T.curL;
  const home=tab===0||tab===3;$('q').style.display=$('add').style.display=home?'none':'';
  if(tab===3){
