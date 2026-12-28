@@ -51,7 +51,12 @@ nav .on{color:var(--gold);font-weight:700}
 label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
 .actions{display:flex;gap:8px;margin-top:16px}.actions>*{flex:1;text-align:center}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:448px;margin:auto;background:var(--gold);color:#101d33;padding:11px;border-radius:10px;text-align:center;display:none;z-index:9}
+/* Ana ekran simgesinden açılınca: üst başlığı saatten uzaklaştır, alt menüyü aşağı indir */
+:root.app{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 14px))}
+.app header{padding-top:32px}
+.app nav button{padding:12px 2px;min-height:54px}
 </style>
+<script>if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('app')</script>
 </head>
 <body>
 <div id="app">
