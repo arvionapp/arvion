@@ -69,13 +69,14 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
 <nav id="nav"></nav>
 </div>
 <div id="sheet"><div id="panel"></div></div>
-<div id="login" style="position:fixed;inset:0;z-index:8;background:var(--navy);color:#f7f4ee;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:28px;overflow-y:auto">
- <div class="row"><div class="brand">ARVION</div><button class="line" data-lang></button></div><h2 id="l_title"></h2>
+<div id="login" style="position:fixed;inset:0;z-index:8;background:var(--navy);color:#f7f4ee;display:flex;flex-direction:column;gap:12px;padding:max(28px,calc(env(safe-area-inset-top,0px) + 14px)) 28px max(28px,env(safe-area-inset-bottom,0px));overflow-y:auto">
+ <div class="row" style="margin-top:auto"><div class="brand">ARVION</div><button class="line" data-lang></button></div><h2 id="l_title"></h2>
  <p id="l_info" style="font-size:13px"></p>
  <input id="l_mail" type="email" autocomplete="username" autocapitalize="off" style="color:var(--ink)">
  <input id="l_pass" type="password" autocomplete="current-password" style="color:var(--ink)">
  <input id="l_pass2" type="password" autocomplete="new-password" style="color:var(--ink);display:none">
- <button class="gold" id="l_go"></button><button id="l_forgot"></button><button id="l_skip"></button><a class="priv" href="privacy.html" style="color:#d8d3c8;text-align:center;padding:10px;font-size:14px"></a>
+ <label id="l_okbox" style="display:none;align-items:center;gap:12px;margin:0;color:#f7f4ee;font-size:14px"><input id="l_ok" type="checkbox" style="flex:none;width:24px;height:24px;padding:0;accent-color:#c9ae7c"><span id="l_oktext"></span></label>
+ <button class="gold" id="l_go"></button><button id="l_join" style="border:1px solid var(--gold);border-radius:10px;padding:8px 14px"></button><button id="l_forgot"></button><button id="l_skip"></button><a class="priv" href="privacy.html" style="margin-bottom:auto;color:#d8d3c8;text-align:center;padding:10px;font-size:14px"></a>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -99,6 +100,8 @@ Object.assign(TEXT.tr,{bak:'Yedeğimi indir',bakT:'Yedek',bakW:'Hazırlanıyor�
 Object.assign(TEXT.en,{bak:'Download my backup',bakT:'Backup',bakW:'Preparing…',bakOk:(c,s,q)=>`Ready: ${c} customers, ${s} services, ${q} quotes.`,bakI:'Choose “Save to Files” in the menu that opens. The file contains customer details, so do not share it.',bakGo:'Save file',bakBad:'Could not prepare the backup. Check your connection and try again.',cs:'Customers',date:'Date',paidD:'Payment date',fDate:'Follow-up date',amt:'Amount'});
 Object.assign(TEXT.tr,{priv:'Gizlilik ve Aydınlatma Metni',delA:'Hesabımı sil',delI:'Hesabınız ve yukarıdaki kayıtların hepsi kalıcı olarak silinir. Bu işlem geri alınamaz.',delN:(c,s,q)=>`${c} müşteri, ${s} hizmet, ${q} teklif`,delB:'Önce yedeğimi al',delW:'SİL',delL:'Onaylamak için SİL yazın',delGo:'Kalıcı olarak sil',delP:'Siliniyor…',delOk:'Hesabınız ve kayıtlarınız silindi.',delBad:'Silinip silinmediği doğrulanamadı. İnternetinizi kontrol edip yeniden giriş yapmayı deneyin.'});
 Object.assign(TEXT.en,{priv:'Privacy Notice',delA:'Delete my account',delI:'Your account and all the records above will be permanently deleted. This cannot be undone.',delN:(c,s,q)=>`${c} customers, ${s} services, ${q} quotes`,delB:'Get my backup first',delW:'DELETE',delL:'Type DELETE to confirm',delGo:'Delete permanently',delP:'Deleting…',delOk:'Your account and records were deleted.',delBad:'Could not confirm the deletion. Check your connection and try signing in again.'});
+Object.assign(TEXT.tr,{join:'Yeni hesap oluştur',j1:'Hesap oluşturun',j1i:'Şifreniz en az 8 karakter olsun. Bu bir deneme sürümüdür, gerçek müşteri bilgisi girmeyin.',jPass2:'Şifre (tekrar)',jOk:'<a href="privacy.html" style="color:#c9ae7c">Gizlilik ve Aydınlatma Metni</a>’ni okudum ve 18 yaşından büyüğüm.',jGo:'Hesap oluştur',jBack:'Giriş ekranına dön',jMail:'Geçerli bir e-posta adresi yazın',jNeed:'Devam etmek için kutuyu işaretleyin',jSent:'E-postanızı kontrol edin. Doğrulama bağlantısına bastıktan sonra buradan giriş yapın. E-posta gelmediyse spam klasörüne bakın. Bu adresle zaten hesabınız varsa doğrudan giriş yapın.',jOff:'Yeni kayıtlar şu an kapalı.',jHave:'Bu e-postayla zaten bir hesap var. Giriş yapın veya “Şifremi unuttum”a basın.',jFail:'Hesap oluşturulamadı. Daha sonra tekrar deneyin.',jDone:'E-postanız doğrulandı. Şimdi giriş yapabilirsiniz.',jWait:'Önce e-postanızı doğrulayın. Size yeni bir bağlantı gönderdik.',jWait2:'Önce e-postanızı doğrulayın. Gelen kutunuza ve spam klasörüne bakın.'});
+Object.assign(TEXT.en,{join:'Create an account',j1:'Create your account',j1i:'Use a password of at least 8 characters. This is a test version, so do not enter real customer data.',jPass2:'Password (again)',jOk:'I have read the <a href="privacy.html" style="color:#c9ae7c">Privacy Notice</a> and I am over 18.',jGo:'Create account',jBack:'Back to sign in',jMail:'Enter a valid email address',jNeed:'Tick the box to continue',jSent:'Check your email. Open the confirmation link, then sign in here. If it has not arrived, check your spam folder. If you already have an account with this address, just sign in.',jOff:'New sign-ups are closed at the moment.',jHave:'An account with this email already exists. Sign in or use “Forgot password”.',jFail:'Could not create the account. Try again later.',jDone:'Your email is confirmed. You can sign in now.',jWait:'Confirm your email first. We have sent you a new link.',jWait2:'Confirm your email first. Check your inbox and spam folder.'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -143,10 +146,10 @@ var session=null;try{session=JSON.parse(localStorage.getItem(SS))}catch(e){}
 function keep(s){session=s;try{s?localStorage.setItem(SS,JSON.stringify(s)):localStorage.removeItem(SS)}catch(e){}}
 async function auth(grant,body){
  const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
- if(!r.ok){const e=new Error('auth');e.status=r.status;throw e}
+ if(!r.ok){const e=new Error('auth');e.status=r.status;e.code=await code(r);throw e}
  const j=await r.json();keep({m:(j.user&&j.user.email)||'',b:(j.user&&j.user.user_metadata&&j.user.user_metadata.business_name)||'',a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
 }
-function signOut(){keep(null);recovery=null;own=[];ownSvc=[];ownQ=[];snap={};mode='demo';tab=0;close();paintLogin();$('login').style.display='flex';render()}
+function signOut(){keep(null);recovery=null;joining=false;notice='';own=[];ownSvc=[];ownQ=[];snap={};mode='demo';tab=0;close();paintLogin();$('login').style.display='flex';render()}
 async function fresh(){
  if(!session){signOut();throw new Error('session')}
  if(Date.now()>session.x){try{await auth('refresh_token',{refresh_token:session.r})}catch(e){if(e.status)signOut();throw e}}
@@ -174,14 +177,15 @@ const TABLES={
   in:r=>({id:r.id,cust:r.customer_name,service:r.service_name,price:Number(r.price),cur:CURS[r.currency]?r.currency:'TRY',status:r.status,paid:r.paid_on||'',memo:r.memo||'',date:r.created_at})}};
 let snap={};
 // E-postadaki bağlantıdan gelindiyse: anahtarı adres çubuğundan hemen sil, yalnızca bellekte tut.
-let recovery=null,oldLink=false;
+let recovery=null,oldLink=false,joining=false,notice='';
 function readLink(){
  const h=new URLSearchParams(location.hash.slice(1));if(!h.has('access_token')&&!h.has('error'))return;
  history.replaceState(null,'',location.pathname);
  if(h.get('type')==='recovery'&&h.get('refresh_token'))recovery={a:h.get('access_token'),r:h.get('refresh_token'),x:Date.now()+(Number(h.get('expires_in')||3600)-60)*1000};
+ else if(h.get('type')==='signup')notice='jDone';
  else if(h.has('error'))oldLink=true;
 }
-readLink();window.addEventListener('hashchange',()=>{readLink();if(recovery){$('login').style.display='flex';paintLogin()}});
+readLink();window.addEventListener('hashchange',()=>{readLink();if(recovery||notice){joining=false;$('login').style.display='flex';paintLogin()}});
 // Veritabanı bir seferde en çok 1000 satır verir; hepsi gelene kadar devam et.
 async function all(n){const out=[];for(;;){const p=await api('GET',n+'?select=*&order='+TABLES[n].order+',id&limit=1000&offset='+out.length);out.push(...p);if(p.length<1000)return out}}
 async function load(){
@@ -427,13 +431,32 @@ $('list').onclick=e=>{const g=e.target.closest('[data-go]');if(g){tab=Number(g.d
  const b=e.target.closest('[data-id]');if(!b)return;tab===2?(sub==='s'?svcForm(svc().find(x=>x.id==b.dataset.id)):quoteForm(quotes().find(x=>x.id==b.dataset.id))):detail(data().find(c=>c.id==b.dataset.id))};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('nav').onclick=e=>{const i=[...$('nav').children].indexOf(e.target);if(i>-1&&i<4){tab=i;$('q').value='';render()}else if(i>-1)toast(T.soon)};
-$('l_skip').onclick=()=>{if(recovery){recovery=null;$('l_pass').value=$('l_pass2').value='';if(session)enter().catch(()=>toast(T.lnet));return paintLogin()}mode='demo';$('login').style.display='none';render()};
-$('l_go').onclick=async()=>{if(recovery)return newPassword();const email=$('l_mail').value.trim(),password=$('l_pass').value;
+$('l_skip').onclick=()=>{if(recovery){recovery=null;$('l_pass').value=$('l_pass2').value='';if(session)enter().catch(()=>toast(T.lnet));return paintLogin()}if(joining)return setJoin(false);mode='demo';$('login').style.display='none';render()};
+$('l_go').onclick=async()=>{if(recovery)return newPassword();if(joining)return signUp();const email=$('l_mail').value.trim(),password=$('l_pass').value;
  if(!email||!password)return toast(T.lbad);
  $('l_go').disabled=true;
- try{await auth('password',{email,password});$('l_pass').value='';await enter()}catch(e){toast(e.status===400?T.lcbad:T.lnet)}
+ try{await auth('password',{email,password});$('l_pass').value='';notice='';await enter()}catch(e){if(e.code==='email_not_confirmed')await resend(email);else toast(e.status===400?T.lcbad:e.status===429?T.fLimit:T.lnet,e.status===429?6000:2500)}
  $('l_go').disabled=false};
 $('out').onclick=()=>signOut();
+// ---- YENİ HESAP ----
+const HOME='https://arvionapp.github.io/arvion/';
+const send=(path,body)=>fetch(SB+'/auth/v1/'+path+'?redirect_to='+encodeURIComponent(HOME),{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+function setJoin(on){joining=on;notice='';$('l_pass').value=$('l_pass2').value='';$('l_ok').checked=false;paintLogin()}
+$('l_join').onclick=()=>setJoin(true);
+async function signUp(){const email=$('l_mail').value.trim(),password=$('l_pass').value;
+ if(!/^\S+@\S+\.\S+$/.test(email))return toast(T.jMail);
+ if(password.length<8)return toast(T.nShort);if(password!==$('l_pass2').value)return toast(T.nDiff);
+ if(!$('l_ok').checked)return toast(T.jNeed);
+ $('l_go').disabled=true;
+ try{const r=await send('signup',{email,password});
+  if(r.ok){const j=await r.json();setJoin(false);
+   if(j.access_token){await auth('password',{email,password});await enter()}else{notice='jSent';paintLogin();$('login').scrollTop=0}
+  }else{const c=await code(r);toast(c==='signup_disabled'||c==='email_provider_disabled'?T.jOff:c==='user_already_exists'||c==='email_exists'?T.jHave:c==='weak_password'?T.nWeak:c==='email_address_invalid'||c==='validation_failed'?T.jMail:c==='email_address_not_authorized'?T.fNoAuth:r.status===429?T.fLimit:T.jFail,7000)}
+ }catch(e){toast(T.lnet)}
+ $('l_go').disabled=false}
+async function resend(email){let ok=false;try{ok=(await send('resend',{type:'signup',email})).ok}catch(e){}toast(ok?T.jWait:T.jWait2,9000)}
+// Gizlilik metnine gidip dönünce kayıt ekranı ve e-posta kalsın (şifre saklanmaz).
+$('login').addEventListener('click',e=>{if(joining&&e.target.closest('a'))try{sessionStorage.setItem('arvion_join',$('l_mail').value)}catch(_){}});
 // ---- ŞİFRE YENİLEME ----
 async function code(r){try{const j=await r.json();return j.error_code||j.code||''}catch(e){return ''}}
 $('l_forgot').onclick=async()=>{const email=$('l_mail').value.trim();
@@ -453,13 +476,18 @@ async function newPassword(){const p=$('l_pass').value;
   }else{const c=await code(r);if(r.status===401||r.status===403){recovery=null;paintLogin();toast(T.fOld,9000)}else toast(c==='same_password'?T.nSame:c==='weak_password'?T.nWeak:T.nFail,5000)}
  }catch(e){toast(T.lnet)}
  $('l_go').disabled=false}
-function paintLogin(){const n=!!recovery;$('l_mail').style.display=$('l_forgot').style.display=n?'none':'';$('l_pass2').style.display=n?'':'none';$('l_pass').autocomplete=n?'new-password':'current-password';$('l_forgot').textContent=T.forgot;$('l_pass2').placeholder=T.nPass2;$('l_title').textContent=n?T.n1:T.l1;$('l_info').textContent=n?T.n1i:T.l1i;$('l_mail').placeholder=T.mail;$('l_pass').placeholder=n?T.nPass:T.pass;$('l_go').textContent=n?T.nGo:T.lgo;$('l_skip').textContent=n?T.cancel:T.lskip;$('out').textContent=T.logout}
+function paintLogin(){const n=!!recovery,j=joining&&!n,show=(id,on,d='')=>$(id).style.display=on?d:'none';
+ show('l_mail',!n);show('l_forgot',!n&&!j);show('l_join',!n&&!j);show('l_pass2',n||j);show('l_okbox',j,'flex');
+ $('l_pass').autocomplete=n||j?'new-password':'current-password';$('l_forgot').textContent=T.forgot;$('l_join').textContent=T.join;$('l_oktext').innerHTML=T.jOk;
+ $('l_pass2').placeholder=j?T.jPass2:T.nPass2;$('l_title').textContent=n?T.n1:j?T.j1:T.l1;$('l_info').textContent=n?T.n1i:j?T.j1i:notice?T[notice]:T.l1i;$('l_info').style.cssText=notice&&!n&&!j?'font-size:15px;border:1px solid var(--gold);border-radius:10px;padding:12px':'font-size:13px';
+ $('l_mail').placeholder=T.mail;$('l_pass').placeholder=n?T.nPass:T.pass;$('l_go').textContent=n?T.nGo:j?T.jGo:T.lgo;$('l_skip').textContent=n?T.cancel:j?T.jBack:T.lskip;$('out').textContent=T.logout}
 function applyLang(){document.documentElement.lang=T===TEXT.en?'en':'tr';$('q').placeholder=T.search;$('nav').innerHTML=T.nav.map(n=>`<button>${n}</button>`).join('');document.querySelectorAll('[data-lang]').forEach(x=>x.textContent=T===TEXT.en?'Türkçe':'English');paintLogin();render()}
 document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{T=T===TEXT.en?TEXT.tr:TEXT.en;try{localStorage.setItem('arvion_lang',T===TEXT.en?'en':'tr')}catch(e){}applyLang()});
 $('cur').value=cur;$('cur').onchange=()=>{cur=$('cur').value;try{localStorage.setItem('arvion_cur',cur)}catch(e){}render()};
+try{const m=sessionStorage.getItem('arvion_join');if(m!==null){sessionStorage.removeItem('arvion_join');if(!session&&!recovery&&!notice){joining=true;$('l_mail').value=m}}}catch(e){}
 applyLang();
 if(oldLink)toast(T.fOld,9000);
-if(session&&!recovery){enter().catch(()=>toast(T.lnet))}
+if(session&&!recovery){enter().then(()=>{if(notice)toast(T[notice],6000)}).catch(()=>toast(T.lnet))}
 </script>
 </body>
 </html>
