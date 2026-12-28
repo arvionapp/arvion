@@ -76,8 +76,8 @@ TEXT.en={loc:'en-GB',title:'Customers',add:'+ New customer',search:'Search name,
 svcTitle:'Services',rT:'Income report',paidOn:'Payment date (if paid)',rTotal:'Total collected',rMonth:'This month',rWait:'Awaiting payment',rSix:'Last 6 months',rNote:'Record a payment by opening an accepted quote and entering a date. This is not a tax or accounting report.',paidBad:'Payment needs status “Accepted” and a date that is not in the future',pT:'Dashboard',pCust:'Customers',pActive:'Active customers',pWait:'Quotes awaiting reply',pSum:'Accepted quotes',pDue:'Due and overdue follow-ups',pNone:'No follow-ups due today.',follow:'Follow-up',rd:'Follow-up date (optional)',rn:'Follow-up note',late:'Overdue',today:'Today',fdone:'Mark as followed up',fdoneMsg:'Follow-up closed',qTitle:'Quotes',qAdd:'+ New quote',qEdit:'Edit quote',qSearch:'Search customer or service',qEmpty:'No quotes yet. Create one with “+ New quote”.',qNote:'Quotes are not sent automatically. You update the status.',customer:'Customer',draft:'Draft',sent:'Sent',yes:'Accepted',no:'Declined',qNeed:'Choose a customer, a service and a valid amount',qFirst:'Add a customer and a service first',pick:'Choose',myQ:'Quotes',myS:'My services',total:'Accepted total',svcAdd:'+ New service',svcEdit:'Edit service',svcSearch:'Search services',svcName:'Service name',price:'Price (₺)',svcEmpty:'No services yet. Add one with “+ New service”.',svcNeed:'Enter a service name and a valid price',svcDemo:'These are sample records. Changes reset when the page reloads.',svcOwn:'Records are stored unencrypted in this browser only.',nav:['Dashboard','Customers','Quotes','Reports'],
 l1:'Sign up with your phone number',l1i:'Demo screen: no SMS is sent and your number is not saved. Do not enter a real number.',lgo:'Get code',lskip:'Skip sign-up',l2:'Verification code',l2i:'No SMS was sent. Demo code: 123456',lcode:'6-digit code',lver:'Verify',lbad:'Enter a number of valid length',lcbad:'Wrong code',ldone:'Demo sign-up complete'};
 Object.assign(TEXT.tr,{loc:'tr-TR',l1:'Telefon numaranızla kayıt olun',l1i:'Deneme ekranı: SMS gönderilmez ve numaranız kaydedilmez. Gerçek numara yazmayın.',lgo:'Kod iste',lskip:'Kaydı atla',l2:'Doğrulama kodu',l2i:'SMS gönderilmedi. Deneme kodu: 123456',lcode:'6 haneli kod',lver:'Doğrula',lbad:'Geçerli uzunlukta bir numara yazın',lcbad:'Kod hatalı',ldone:'Deneme kaydı tamamlandı'});
-Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda saklanır.',svcOwn:'Kayıtlar veritabanınızda saklanır.',saving:'Kaydediliyor…',fail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',l1:'Giriş yapın',l1i:'Deneme sürümü. Gerçek müşteri bilgisi girmeyin.',mail:'E-posta',pass:'Şifre',lgo:'Giriş yap',lskip:'Örnek verilerle gez',lbad:'E-posta ve şifre yazın',lcbad:'E-posta veya şifre hatalı',lnet:'Bağlanılamadı. Sayfayı yenileyip yeniden deneyin.',logout:'Çıkış yap'});
-Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out'});
+Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda saklanır.',svcOwn:'Kayıtlar veritabanınızda saklanır.',saving:'Kaydediliyor…',fail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',l1:'Giriş yapın',l1i:'Deneme sürümü. Gerçek müşteri bilgisi girmeyin.',mail:'E-posta',pass:'Şifre',lgo:'Giriş yap',lskip:'Örnek verilerle gez',lbad:'E-posta ve şifre yazın',lcbad:'E-posta veya şifre hatalı',lnet:'Bağlanılamadı. Sayfayı yenileyip yeniden deneyin.',logout:'Çıkış yap',paidNow:'Bugün ödendi'});
+Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out',paidNow:'Paid today'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -88,7 +88,8 @@ const demo=[
  {id:5,name:'Işıl Taslak',phone:'0500 000 00 05',service:'Gelin makyajı',status:'active',memo:'Prova yapılacak'}];
 let own=[];
 let mode='demo',filter='all',tab=0;
-const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 [[0,0,'Teklifi sor'],[2,-2,'Tarihi netleştir'],[4,3,'Prova saati']].forEach(([i,n,t])=>{demo[i].rd=day(n);demo[i].rn=t});
 const due=d=>(d<day(0)?T.late+': ':d===day(0)?T.today+': ':T.follow+': ')+new Date(d+'T12:00').toLocaleDateString(T.loc);
 const SKEY='arvion_own_services_v1';
@@ -100,14 +101,14 @@ let sub='q',qf='all';
 const demoQ=[{id:1,cust:'Elif Örnek',service:'Düğün fotoğraf çekimi',price:15000,status:'sent',date:'2026-12-20',memo:''},{id:2,cust:'Deniz Deneme',service:'Özel ders (60 dakika)',price:900,status:'yes',date:'2026-12-22',memo:''}];
 let ownQ=[];
 const quotes=()=>mode==='demo'?demoQ:ownQ;
-const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 demoQ[1].paid=ago(3);demoQ.push({id:3,cust:'Can Misal',service:'Danışmanlık seansı',price:2500,status:'yes',date:ago(45),paid:ago(40),memo:''});
 let cur='TRY';try{cur=localStorage.getItem('arvion_cur')||'TRY'}catch(e){}
 const money=n=>new Intl.NumberFormat(T.loc,{style:'currency',currency:cur,maximumFractionDigits:2}).format(n);
 const $=id=>document.getElementById(id), data=()=>mode==='demo'?demo:own;
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const low=s=>String(s).toLocaleLowerCase(T.loc);
-let timer;function toast(m){$('toast').textContent=m;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',2500)}
+let timer;function toast(m,ms=2500){$('toast').textContent=m;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',ms)}
 // ---- BULUT BAĞLANTISI (Supabase) ----
 // Aşağıdaki anahtar herkese açık türdendir. Kayıtları giriş şartı ve veritabanındaki kilit korur.
 const SB='https://hvizdupysbovipztgzin.supabase.co', PK='sb_publishable_PVi3IRM3WMLzy3_pFxBQEA_Vd9uUW3X', SS='arvion_session';
@@ -123,7 +124,7 @@ async function api(method,path,body){
  if(!session){signOut();throw new Error('session')}
  if(Date.now()>session.x){try{await auth('refresh_token',{refresh_token:session.r})}catch(e){if(e.status)signOut();throw e}}
  const r=await fetch(SB+'/rest/v1/'+path,{method,headers:{apikey:PK,Authorization:'Bearer '+session.a,'Content-Type':'application/json',Prefer:'return=representation'},body:body&&JSON.stringify(body)});
- if(!r.ok)throw new Error(r.status);
+ if(!r.ok){let c='';try{c=(await r.json()).code||''}catch(_){}throw new Error(r.status+' '+c)}
  return r.json();
 }
 const TABLES={
@@ -154,7 +155,7 @@ function persist(msg){
  render();
  if(mode!=='own')return toast(msg);
  toast(T.saving);
- chain=chain.then(async()=>{try{await sync();toast(msg)}catch(e){if(!session)return;try{await load()}catch(_){}toast(T.fail);render()}});
+ chain=chain.then(async()=>{try{await sync();toast(msg)}catch(e){if(!session)return;try{await load()}catch(_){}toast(T.fail+' ('+e.message+')',12000);render()}});
 }
 async function enter(){
  await load();mode='own';tab=0;filter=qf='all';$('login').style.display='none';render();
@@ -167,7 +168,7 @@ function render(){
   $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.rT;$('note').textContent=T.rNote;$('seg').style.display=$('chips').style.display='none';
   [...$('nav').children].forEach((b,i)=>b.className=i===3?'on':'');
   const yes=quotes().filter(x=>x.status==='yes'),paid=yes.filter(x=>x.paid),sum=a=>a.reduce((s,x)=>s+x.price,0);
-  const months=[0,1,2,3,4,5].map(i=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.toLocaleDateString('en-CA').slice(0,7);return{l:d.toLocaleDateString(T.loc,{month:'long',year:'numeric'}),v:sum(paid.filter(x=>x.paid.startsWith(k)))}});
+  const months=[0,1,2,3,4,5].map(i=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);return{l:d.toLocaleDateString(T.loc,{month:'long',year:'numeric'}),v:sum(paid.filter(x=>x.paid.startsWith(k)))}});
   const max=Math.max(1,...months.map(m=>m.v)),row=(l,v)=>`<div class="item"><span class="grow">${l}</span><b style="font-size:18px">${money(v)}</b></div>`;
   $('list').innerHTML=row(T.rMonth,months[0].v)+row(T.rTotal,sum(paid))+row(T.rWait,sum(yes.filter(x=>!x.paid)))+`<h2 style="font:600 22px 'Cormorant Garamond',Georgia,serif;margin-top:20px">${T.rSix}</h2>`+months.map(m=>`<div style="padding:8px 0"><div class="row"><small>${m.l}</small><small>${money(m.v)}</small></div><div style="height:8px;border-radius:4px;background:var(--gold);width:${m.v/max*100}%"></div></div>`).join('');return}
  if(home){
@@ -232,7 +233,8 @@ function quoteForm(x){
  const v=x||{status:'draft'};
  const opts=(list,cur)=>(cur&&!list.includes(cur)?[cur,...list]:list).map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
  const first=`<option value="">${T.pick}</option>`;
- open(`<h2>${x?T.qEdit:T.qAdd.slice(2)}</h2><label for="t_c">${T.customer}</label><select id="t_c">${first}${opts(data().map(c=>c.name),v.cust)}</select><label for="t_s">${T.service}</label><select id="t_s">${first}${opts(svc().map(s=>s.name),v.service)}</select><label for="t_p">${T.price.replace('₺',cur)}</label><input id="t_p" type="number" inputmode="decimal" min="0" value="${x?x.price:''}"><label for="t_st">${T.status}</label><select id="t_st">${QS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select><label for="t_pd">${T.paidOn}</label><input id="t_pd" type="date" style="min-height:46px" value="${esc(v.paid)}"><label for="t_m">${T.memo}</label><textarea id="t_m" rows="2">${esc(v.memo)}</textarea><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ open(`<h2>${x?T.qEdit:T.qAdd.slice(2)}</h2><label for="t_c">${T.customer}</label><select id="t_c">${first}${opts(data().map(c=>c.name),v.cust)}</select><label for="t_s">${T.service}</label><select id="t_s">${first}${opts(svc().map(s=>s.name),v.service)}</select><label for="t_p">${T.price.replace('₺',cur)}</label><input id="t_p" type="number" inputmode="decimal" min="0" value="${x?x.price:''}"><label for="t_st">${T.status}</label><select id="t_st">${QS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select><label for="t_pd">${T.paidOn}</label><input id="t_pd" type="date" style="min-height:46px" value="${esc(v.paid)}"><button type="button" class="line" id="t_now" style="width:100%;margin-top:8px">${T.paidNow}</button><label for="t_m">${T.memo}</label><textarea id="t_m" rows="2">${esc(v.memo)}</textarea><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ $('t_now').onclick=()=>{$('t_pd').value=day(0);$('t_st').value='yes'};
  $('t_s').onchange=()=>{const f=svc().find(s=>s.name===$('t_s').value);if(f)$('t_p').value=f.price};
  $('x').onclick=close;
  let armed=false;if(x)$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}quotes().splice(quotes().indexOf(x),1);close();persist(T.deleted)};
