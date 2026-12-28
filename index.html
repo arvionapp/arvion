@@ -90,8 +90,8 @@ l1:'Sign up with your phone number',l1i:'Demo screen: no SMS is sent and your nu
 Object.assign(TEXT.tr,{loc:'tr-TR',l1:'Telefon numaranızla kayıt olun',l1i:'Deneme ekranı: SMS gönderilmez ve numaranız kaydedilmez. Gerçek numara yazmayın.',lgo:'Kod iste',lskip:'Kaydı atla',l2:'Doğrulama kodu',l2i:'SMS gönderilmedi. Deneme kodu: 123456',lcode:'6 haneli kod',lver:'Doğrula',lbad:'Geçerli uzunlukta bir numara yazın',lcbad:'Kod hatalı',ldone:'Deneme kaydı tamamlandı'});
 Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda saklanır.',svcOwn:'Kayıtlar veritabanınızda saklanır.',saving:'Kaydediliyor…',fail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',l1:'Giriş yapın',l1i:'Deneme sürümü. Gerçek müşteri bilgisi girmeyin.',mail:'E-posta',pass:'Şifre',lgo:'Giriş yap',lskip:'Örnek verilerle gez',lbad:'E-posta ve şifre yazın',lcbad:'E-posta veya şifre hatalı',lnet:'Bağlanılamadı. Sayfayı yenileyip yeniden deneyin.',logout:'Çıkış yap',paidNow:'Bugün ödendi'});
 Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out',paidNow:'Paid today'});
-Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',biz:'İşletme adı (paylaşılan teklifin altına yazılır)',bizSave:'Kaydet',share:'Müşteriyle paylaş',shT:'Teklifi paylaş',shI:'Metni göndermeden önce değiştirebilirsiniz.',shGo:'Paylaş',copy:'Kopyala',copied:'Metin kopyalandı',noCopy:'Kopyalanamadı. Metni basılı tutarak kopyalayın.',dirty:'Önce değişiklikleri kaydedin',mark:'Durumu “Gönderildi” yap',msg:(q,p,b)=>`Merhaba ${q.cust},\nTeklifiniz aşağıdadır:\n\nHizmet: ${q.service}\nTutar: ${p}\n\nSorularınız için bana yazabilirsiniz.${b?'\n'+b:''}`,who:'Giriş yapılan hesap',curQ:'Para birimi',price:'Fiyat'});
-Object.assign(TEXT.en,{curL:'Currency for new records',biz:'Business name (added below shared quotes)',bizSave:'Save',share:'Share with customer',shT:'Share quote',shI:'You can edit the text before sending.',shGo:'Share',copy:'Copy',copied:'Text copied',noCopy:'Could not copy. Press and hold the text to copy it.',dirty:'Save your changes first',mark:'Mark as “Sent”',msg:(q,p,b)=>`Hello ${q.cust},\nHere is your quote:\n\nService: ${q.service}\nPrice: ${p}\n\nIf you have any questions, just reply to me.${b?'\n'+b:''}`,who:'Signed in as',curQ:'Currency',price:'Price'});
+Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',biz:'İşletme adı (paylaşılan teklifin altına yazılır)',bizSave:'Kaydet',share:'Müşteriyle paylaş',shT:'Teklifi paylaş',shI:'Metni göndermeden önce değiştirebilirsiniz.',shGo:'Paylaş',copy:'Kopyala',copied:'Metin kopyalandı',noCopy:'Kopyalanamadı. Metni basılı tutarak kopyalayın.',dirty:'Önce değişiklikleri kaydedin',mark:'Durumu “Gönderildi” yap',pdf:'PDF olarak hazırla',pdfT:'PDF teklif',pdfI:'Müşteriye açıklama (isteğe bağlı, kaydedilmez)',pdfH:'Örnek: Fiyata albüm ve 200 fotoğraf dahildir.',pdfGo:'PDF paylaş',pdfBad:'PDF hazırlanamadı. Tekrar deneyin.',pTitle:'Teklif',pTo:'Hazırlanan',pDate:'Tarih',pAmount:'Tutar',pTotal:'Toplam',pDesc:'Açıklama',pFoot:'Bu belge bir tekliftir, fatura değildir.',msg:(q,p,b)=>`Merhaba ${q.cust},\nTeklifiniz aşağıdadır:\n\nHizmet: ${q.service}\nTutar: ${p}\n\nSorularınız için bana yazabilirsiniz.${b?'\n'+b:''}`,who:'Giriş yapılan hesap',curQ:'Para birimi',price:'Fiyat'});
+Object.assign(TEXT.en,{curL:'Currency for new records',biz:'Business name (added below shared quotes)',bizSave:'Save',share:'Share with customer',shT:'Share quote',shI:'You can edit the text before sending.',shGo:'Share',copy:'Copy',copied:'Text copied',noCopy:'Could not copy. Press and hold the text to copy it.',dirty:'Save your changes first',mark:'Mark as “Sent”',pdf:'Create as PDF',pdfT:'PDF quote',pdfI:'Description for the customer (optional, not saved)',pdfH:'Example: Price includes an album and 200 photos.',pdfGo:'Share PDF',pdfBad:'Could not create the PDF. Try again.',pTitle:'Quote',pTo:'Prepared for',pDate:'Date',pAmount:'Amount',pTotal:'Total',pDesc:'Description',pFoot:'This document is a quote, not an invoice.',msg:(q,p,b)=>`Hello ${q.cust},\nHere is your quote:\n\nService: ${q.service}\nPrice: ${p}\n\nIf you have any questions, just reply to me.${b?'\n'+b:''}`,who:'Signed in as',curQ:'Currency',price:'Price'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -281,12 +281,70 @@ function quoteForm(x){
   close();persist(T.saved)};
 }
 function shareQuote(x){
- open(`<h2>${T.shT}</h2><label for="h_t">${T.shI}</label><textarea id="h_t" rows="10">${esc(T.msg(x,money(x.price,x.cur),bizName()))}</textarea>${x.status==='draft'?`<button class="line" id="h_m" style="width:100%;margin-top:10px;display:none">${T.mark}</button>`:''}<div class="actions"><button class="line" id="x">${T.close}</button><button class="line" id="h_c">${T.copy}</button><button class="gold" id="h_g">${T.shGo}</button></div>`);
+ open(`<h2>${T.shT}</h2><label for="h_t">${T.shI}</label><textarea id="h_t" rows="10">${esc(T.msg(x,money(x.price,x.cur),bizName()))}</textarea><button class="line" id="h_p" style="width:100%;margin-top:10px">${T.pdf}</button>${x.status==='draft'?`<button class="line" id="h_m" style="width:100%;margin-top:10px;display:none">${T.mark}</button>`:''}<div class="actions"><button class="line" id="x">${T.close}</button><button class="line" id="h_c">${T.copy}</button><button class="gold" id="h_g">${T.shGo}</button></div>`);
  const done=()=>{if($('h_m'))$('h_m').style.display=''};
  const copy=async()=>{try{await navigator.clipboard.writeText($('h_t').value);toast(T.copied);done()}catch(e){toast(T.noCopy,5000)}};
- $('x').onclick=close;$('h_c').onclick=copy;
+ $('x').onclick=close;$('h_p').onclick=()=>pdfSheet(x);$('h_c').onclick=copy;
  $('h_g').onclick=async()=>{if(!navigator.share)return copy();try{await navigator.share({text:$('h_t').value});done()}catch(e){if(e.name!=='AbortError')copy()}};
  if($('h_m'))$('h_m').onclick=()=>{x.status='sent';close();persist(T.saved)};
+}
+// ---- PDF TEKLİF: sayfa çizilir ve telefonda PDF'e çevrilir; hiçbir sunucuya gönderilmez. ----
+const SERIF='"Cormorant Garamond",Georgia,serif', SANS='Manrope,-apple-system,sans-serif';
+async function drawQuote(x,desc){
+ const W=1654,H=2339,M=150,R=W-M,c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d'),biz=bizName(),price=money(x.price,x.cur),all=[biz,price,x.cust,x.service,desc,T.pTitle,'ğışçöüİĞŞ₺'].join(' ');
+ await Promise.all(['600 60px '+SERIF,'400 34px '+SANS,'600 34px '+SANS,'700 34px '+SANS].map(f=>document.fonts.load(f,all).catch(()=>{})));
+ const text=(t,X,Y,font,color,align='left')=>{g.font=font;g.fillStyle=color;g.textAlign=align;g.fillText(t,X,Y)};
+ const wrap=(t,font,w)=>{g.font=font;const out=[];String(t).split('\n').forEach(p=>{let l='';p.split(' ').forEach(word=>{
+   while(g.measureText(word).width>w){let n=word.length;while(n>1&&g.measureText(word.slice(0,n)).width>w)n--;if(l){out.push(l);l=''}out.push(word.slice(0,n));word=word.slice(n)}
+   const k=l?l+' '+word:word;if(g.measureText(k).width>w){out.push(l);l=word}else l=k});out.push(l)});return out};
+ const rule=(y,col='#e4ddcf',h=2)=>{g.fillStyle=col;g.fillRect(M,y,R-M,h)};
+ const NAVY='#101d33',GOLD='#c9ae7c',MUTED='#687083';
+ g.fillStyle='#fffdf9';g.fillRect(0,0,W,H);
+ g.fillStyle=NAVY;g.fillRect(0,0,W,430);g.fillStyle=GOLD;g.fillRect(0,430,W,6);
+ if(biz){let z=92;do{g.font=`600 ${z}px ${SERIF}`;z-=4}while(z>44&&g.measureText(biz).width>R-M);text(biz,M,215,g.font,GOLD);if(g.measureText(biz).width>R-M){g.fillStyle=NAVY;g.fillRect(R,0,W-R,430)}}
+ text(T.pTitle,M,biz?325:270,`600 ${biz?60:110}px ${SERIF}`,'#f7f4ee');
+ let y=560;
+ text(T.pTo,M,y,'400 30px '+SANS,MUTED);text(T.pDate,R,y,'400 30px '+SANS,MUTED,'right');
+ y+=62;text(new Date(x.date).toLocaleDateString(T.loc,{day:'numeric',month:'long',year:'numeric'}),R,y,'600 38px '+SANS,NAVY,'right');
+ wrap(x.cust,'700 46px '+SANS,860).slice(0,3).forEach(l=>{text(l,M,y,'700 46px '+SANS,NAVY);y+=60});
+ y+=90;text(T.service,M,y,'600 30px '+SANS,MUTED);text(T.pAmount,R,y,'600 30px '+SANS,MUTED,'right');
+ y+=28;rule(y,GOLD,4);y+=78;
+ text(price,R,y,'600 40px '+SANS,NAVY,'right');const pw=g.measureText(price).width;
+ wrap(x.service,'600 40px '+SANS,R-M-pw-60).slice(0,4).forEach(l=>{text(l,M,y,'600 40px '+SANS,NAVY);y+=56});
+ y+=10;rule(y);y+=100;
+ text(T.pTotal,M,y,`600 60px ${SERIF}`,NAVY);text(price,R,y,'700 62px '+SANS,NAVY,'right');
+ y+=130;
+ if(desc){text(T.pDesc,M,y,'600 30px '+SANS,MUTED);y+=62;let z=36,ls;do{ls=wrap(desc,`400 ${z}px ${SANS}`,R-M);if(ls.length*z*1.5<=H-230-y)break;z-=2}while(z>14);ls.forEach(l=>{text(l,M,y,`400 ${z}px ${SANS}`,NAVY);y+=z*1.5})}
+ rule(H-170);text(T.pFoot,M,H-105,'400 28px '+SANS,MUTED);
+ return c;
+}
+async function toPdf(c){
+ const jpg=new Uint8Array(await (await new Promise(ok=>c.toBlob(ok,'image/jpeg',.93))).arrayBuffer());
+ const enc=new TextEncoder(),parts=[],off=[];let n=0;const put=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);n+=b.length};
+ const page='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+ put('%PDF-1.4\n');
+ ['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
+  [`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`,jpg,'\nendstream'],
+  `<</Length ${page.length}>>\nstream\n${page}\nendstream`].forEach((o,i)=>{off.push(n);put(`${i+1} 0 obj\n`);[].concat(o).forEach(put);put('\nendobj\n')});
+ const at=n;put('xref\n0 6\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${at}\n%%EOF\n`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+function pdfSheet(x){
+ open(`<h2>${T.pdfT}</h2><div style="text-align:center;margin-top:10px;min-height:44vh"><img id="p_i" alt="${T.pdfT}" style="max-width:100%;height:44vh;border:1px solid var(--line);visibility:hidden"></div><label for="p_d">${T.pdfI}</label><textarea id="p_d" rows="3" maxlength="800" placeholder="${T.pdfH}"></textarea>${x.status==='draft'?`<button class="line" id="h_m" style="width:100%;margin-top:10px;display:none">${T.mark}</button>`:''}<div class="actions"><button class="line" id="x">${T.close}</button><button class="gold" id="p_g" disabled>${T.pdfGo}</button></div>`);
+ const img=$('p_i'),btn=$('p_g'),box=$('p_d'),mark=$('h_m');let file=null,turn=0,wait;
+ const make=async()=>{const my=++turn;file=null;btn.disabled=true;btn.style.opacity=.5;
+  try{const c=await drawQuote(x,box.value.trim()),b=await toPdf(c);if(my!==turn)return;
+   file=new File([b],(T.pTitle+' '+x.cust).replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,60)+'.pdf',{type:'application/pdf'});
+   img.src=c.toDataURL('image/jpeg',.8);img.style.visibility='';btn.disabled=false;btn.style.opacity=1}
+  catch(e){if(my===turn)toast(T.pdfBad,5000)}};
+ box.oninput=()=>{turn++;file=null;btn.disabled=true;btn.style.opacity=.5;clearTimeout(wait);wait=setTimeout(make,500)};
+ $('x').onclick=close;
+ btn.onclick=async()=>{if(!file)return;const done=()=>{if(mark)mark.style.display=''};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});done()}catch(e){if(e.name!=='AbortError')toast(T.pdfBad,5000)}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);done()};
+ if(mark)mark.onclick=()=>{x.status='sent';close();persist(T.saved)};
+ make();
 }
 $('biz_s').onclick=async()=>{const n=$('biz').value.trim();$('biz').blur();
  if(mode==='demo'){demoBiz=n;render();return toast(T.saved)}
