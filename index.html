@@ -74,7 +74,8 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
  <p id="l_info" style="font-size:13px"></p>
  <input id="l_mail" type="email" autocomplete="username" autocapitalize="off" style="color:var(--ink)">
  <input id="l_pass" type="password" autocomplete="current-password" style="color:var(--ink)">
- <button class="gold" id="l_go"></button><button id="l_skip"></button>
+ <input id="l_pass2" type="password" autocomplete="new-password" style="color:var(--ink);display:none">
+ <button class="gold" id="l_go"></button><button id="l_forgot"></button><button id="l_skip"></button>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -92,6 +93,8 @@ Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda s
 Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out',paidNow:'Paid today'});
 Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',biz:'İşletme adı (paylaşılan teklifin altına yazılır)',bizSave:'Kaydet',share:'Müşteriyle paylaş',shT:'Teklifi paylaş',shI:'Metni göndermeden önce değiştirebilirsiniz.',shGo:'Paylaş',copy:'Kopyala',copied:'Metin kopyalandı',noCopy:'Kopyalanamadı. Metni basılı tutarak kopyalayın.',dirty:'Önce değişiklikleri kaydedin',mark:'Durumu “Gönderildi” yap',pdf:'PDF olarak hazırla',pdfT:'PDF teklif',pdfI:'Müşteriye açıklama (isteğe bağlı, kaydedilmez)',pdfH:'Örnek: Fiyata albüm ve 200 fotoğraf dahildir.',pdfGo:'PDF paylaş',pdfBad:'PDF hazırlanamadı. Tekrar deneyin.',pTitle:'Teklif',pTo:'Hazırlanan',pDate:'Tarih',pAmount:'Tutar',pTotal:'Toplam',pDesc:'Açıklama',pFoot:'Bu belge bir tekliftir, fatura değildir.',msg:(q,p,b)=>`Merhaba ${q.cust},\nTeklifiniz aşağıdadır:\n\nHizmet: ${q.service}\nTutar: ${p}\n\nSorularınız için bana yazabilirsiniz.${b?'\n'+b:''}`,who:'Giriş yapılan hesap',curQ:'Para birimi',price:'Fiyat'});
 Object.assign(TEXT.en,{curL:'Currency for new records',biz:'Business name (added below shared quotes)',bizSave:'Save',share:'Share with customer',shT:'Share quote',shI:'You can edit the text before sending.',shGo:'Share',copy:'Copy',copied:'Text copied',noCopy:'Could not copy. Press and hold the text to copy it.',dirty:'Save your changes first',mark:'Mark as “Sent”',pdf:'Create as PDF',pdfT:'PDF quote',pdfI:'Description for the customer (optional, not saved)',pdfH:'Example: Price includes an album and 200 photos.',pdfGo:'Share PDF',pdfBad:'Could not create the PDF. Try again.',pTitle:'Quote',pTo:'Prepared for',pDate:'Date',pAmount:'Amount',pTotal:'Total',pDesc:'Description',pFoot:'This document is a quote, not an invoice.',msg:(q,p,b)=>`Hello ${q.cust},\nHere is your quote:\n\nService: ${q.service}\nPrice: ${p}\n\nIf you have any questions, just reply to me.${b?'\n'+b:''}`,who:'Signed in as',curQ:'Currency',price:'Price'});
+Object.assign(TEXT.tr,{forgot:'Şifremi unuttum',fMail:'Önce e-posta adresinizi yazın',fSent:'Bu e-posta kayıtlıysa şifre yenileme bağlantısı gönderildi. Gereksiz (spam) klasörüne de bakın.',fLimit:'Çok sık istendi. Bir saat sonra tekrar deneyin.',fNoAuth:'Test aşamasında bu adrese e-posta gönderilemiyor.',fFail:'E-posta gönderilemedi. Daha sonra tekrar deneyin.',fOld:'Bağlantının süresi dolmuş veya daha önce kullanılmış. Yenisini isteyin.',n1:'Yeni şifre belirleyin',n1i:'En az 8 karakter yazın. Başka yerde kullandığınız bir şifreyi kullanmayın.',nPass:'Yeni şifre',nPass2:'Yeni şifre (tekrar)',nGo:'Şifreyi kaydet',nShort:'Şifre en az 8 karakter olmalı',nDiff:'İki şifre aynı değil',nSame:'Yeni şifre eskisinden farklı olmalı',nWeak:'Bu şifre zayıf. Daha uzun bir şifre seçin.',nFail:'Şifre kaydedilemedi. Tekrar deneyin.',nDone:'Şifreniz değişti. ARVION uygulamasına yeni şifrenizle girin.'});
+Object.assign(TEXT.en,{forgot:'Forgot password',fMail:'Enter your email address first',fSent:'If this email is registered, a reset link has been sent. Check your spam folder too.',fLimit:'Too many requests. Try again in an hour.',fNoAuth:'Emails cannot be sent to this address during testing.',fFail:'Could not send the email. Try again later.',fOld:'This link has expired or was already used. Request a new one.',n1:'Set a new password',n1i:'Use at least 8 characters, and not a password you use elsewhere.',nPass:'New password',nPass2:'New password (again)',nGo:'Save password',nShort:'Use at least 8 characters',nDiff:'The passwords do not match',nSame:'The new password must be different from the old one',nWeak:'This password is weak. Choose a longer one.',nFail:'Could not save the password. Try again.',nDone:'Password changed. Sign in to the ARVION app with your new password.'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -139,7 +142,7 @@ async function auth(grant,body){
  if(!r.ok){const e=new Error('auth');e.status=r.status;throw e}
  const j=await r.json();keep({m:(j.user&&j.user.email)||'',b:(j.user&&j.user.user_metadata&&j.user.user_metadata.business_name)||'',a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
 }
-function signOut(){keep(null);own=[];ownSvc=[];ownQ=[];snap={};mode='demo';tab=0;close();$('login').style.display='flex';render()}
+function signOut(){keep(null);recovery=null;own=[];ownSvc=[];ownQ=[];snap={};mode='demo';tab=0;close();paintLogin();$('login').style.display='flex';render()}
 async function fresh(){
  if(!session){signOut();throw new Error('session')}
  if(Date.now()>session.x){try{await auth('refresh_token',{refresh_token:session.r})}catch(e){if(e.status)signOut();throw e}}
@@ -166,6 +169,15 @@ const TABLES={
  quotes:{list:()=>ownQ,order:'created_at.desc',out:q=>({customer_name:q.cust,service_name:q.service,price:q.price,currency:q.cur,status:q.status,paid_on:q.paid||null,memo:q.memo||''}),
   in:r=>({id:r.id,cust:r.customer_name,service:r.service_name,price:Number(r.price),cur:CURS[r.currency]?r.currency:'TRY',status:r.status,paid:r.paid_on||'',memo:r.memo||'',date:r.created_at})}};
 let snap={};
+// E-postadaki bağlantıdan gelindiyse: anahtarı adres çubuğundan hemen sil, yalnızca bellekte tut.
+let recovery=null,oldLink=false;
+function readLink(){
+ const h=new URLSearchParams(location.hash.slice(1));if(!h.has('access_token')&&!h.has('error'))return;
+ history.replaceState(null,'',location.pathname);
+ if(h.get('type')==='recovery'&&h.get('refresh_token'))recovery={a:h.get('access_token'),r:h.get('refresh_token'),x:Date.now()+(Number(h.get('expires_in')||3600)-60)*1000};
+ else if(h.has('error'))oldLink=true;
+}
+readLink();window.addEventListener('hashchange',()=>{readLink();if(recovery){$('login').style.display='flex';paintLogin()}});
 async function load(){
  const names=Object.keys(TABLES),res=await Promise.all(names.map(n=>api('GET',n+'?select=*&order='+TABLES[n].order)));
  const rows={};names.forEach((n,i)=>{rows[n]=res[i].map(TABLES[n].in);snap[n]=new Map(rows[n].map(x=>[x.id,JSON.stringify(TABLES[n].out(x))]))});
@@ -360,19 +372,39 @@ $('list').onclick=e=>{const g=e.target.closest('[data-go]');if(g){tab=Number(g.d
  const b=e.target.closest('[data-id]');if(!b)return;tab===2?(sub==='s'?svcForm(svc().find(x=>x.id==b.dataset.id)):quoteForm(quotes().find(x=>x.id==b.dataset.id))):detail(data().find(c=>c.id==b.dataset.id))};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('nav').onclick=e=>{const i=[...$('nav').children].indexOf(e.target);if(i>-1&&i<4){tab=i;$('q').value='';render()}else if(i>-1)toast(T.soon)};
-$('l_skip').onclick=()=>{mode='demo';$('login').style.display='none';render()};
-$('l_go').onclick=async()=>{const email=$('l_mail').value.trim(),password=$('l_pass').value;
+$('l_skip').onclick=()=>{if(recovery){recovery=null;$('l_pass').value=$('l_pass2').value='';if(session)enter().catch(()=>toast(T.lnet));return paintLogin()}mode='demo';$('login').style.display='none';render()};
+$('l_go').onclick=async()=>{if(recovery)return newPassword();const email=$('l_mail').value.trim(),password=$('l_pass').value;
  if(!email||!password)return toast(T.lbad);
  $('l_go').disabled=true;
  try{await auth('password',{email,password});$('l_pass').value='';await enter()}catch(e){toast(e.status===400?T.lcbad:T.lnet)}
  $('l_go').disabled=false};
 $('out').onclick=()=>signOut();
-function paintLogin(){$('l_title').textContent=T.l1;$('l_info').textContent=T.l1i;$('l_mail').placeholder=T.mail;$('l_pass').placeholder=T.pass;$('l_go').textContent=T.lgo;$('l_skip').textContent=T.lskip;$('out').textContent=T.logout}
+// ---- ŞİFRE YENİLEME ----
+async function code(r){try{const j=await r.json();return j.error_code||j.code||''}catch(e){return ''}}
+$('l_forgot').onclick=async()=>{const email=$('l_mail').value.trim();
+ if(!email.includes('@'))return toast(T.fMail);
+ $('l_forgot').disabled=true;
+ try{const r=await fetch(SB+'/auth/v1/recover?redirect_to='+encodeURIComponent('https://arvionapp.github.io/arvion/'),{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify({email})});
+  if(r.ok)toast(T.fSent,9000);else toast(r.status===429?T.fLimit:(await code(r))==='email_address_not_authorized'?T.fNoAuth:T.fFail,9000)}catch(e){toast(T.lnet)}
+ $('l_forgot').disabled=false};
+async function newPassword(){const p=$('l_pass').value;
+ if(p.length<8)return toast(T.nShort);if(p!==$('l_pass2').value)return toast(T.nDiff);
+ $('l_go').disabled=true;const H={apikey:PK,Authorization:'Bearer '+recovery.a,'Content-Type':'application/json'};
+ try{const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:H,body:JSON.stringify({password:p})});
+  if(r.ok){
+   try{await fetch(SB+'/auth/v1/logout?scope=others',{method:'POST',headers:H})}catch(e){}
+   keep(recovery);recovery=null;$('l_pass').value=$('l_pass2').value='';paintLogin();toast(T.nDone,9000);
+   try{await enter()}catch(e){}
+  }else{const c=await code(r);if(r.status===401||r.status===403){recovery=null;paintLogin();toast(T.fOld,9000)}else toast(c==='same_password'?T.nSame:c==='weak_password'?T.nWeak:T.nFail,5000)}
+ }catch(e){toast(T.lnet)}
+ $('l_go').disabled=false}
+function paintLogin(){const n=!!recovery;$('l_mail').style.display=$('l_forgot').style.display=n?'none':'';$('l_pass2').style.display=n?'':'none';$('l_pass').autocomplete=n?'new-password':'current-password';$('l_forgot').textContent=T.forgot;$('l_pass2').placeholder=T.nPass2;$('l_title').textContent=n?T.n1:T.l1;$('l_info').textContent=n?T.n1i:T.l1i;$('l_mail').placeholder=T.mail;$('l_pass').placeholder=n?T.nPass:T.pass;$('l_go').textContent=n?T.nGo:T.lgo;$('l_skip').textContent=n?T.cancel:T.lskip;$('out').textContent=T.logout}
 function applyLang(){document.documentElement.lang=T===TEXT.en?'en':'tr';$('q').placeholder=T.search;$('nav').innerHTML=T.nav.map(n=>`<button>${n}</button>`).join('');document.querySelectorAll('[data-lang]').forEach(x=>x.textContent=T===TEXT.en?'Türkçe':'English');paintLogin();render()}
 document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{T=T===TEXT.en?TEXT.tr:TEXT.en;try{localStorage.setItem('arvion_lang',T===TEXT.en?'en':'tr')}catch(e){}applyLang()});
 $('cur').value=cur;$('cur').onchange=()=>{cur=$('cur').value;try{localStorage.setItem('arvion_cur',cur)}catch(e){}render()};
 applyLang();
-if(session){enter().catch(()=>toast(T.lnet))}
+if(oldLink)toast(T.fOld,9000);
+if(session&&!recovery){enter().catch(()=>toast(T.lnet))}
 </script>
 </body>
 </html>
