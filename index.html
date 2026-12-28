@@ -78,8 +78,8 @@ l1:'Sign up with your phone number',l1i:'Demo screen: no SMS is sent and your nu
 Object.assign(TEXT.tr,{loc:'tr-TR',l1:'Telefon numaranızla kayıt olun',l1i:'Deneme ekranı: SMS gönderilmez ve numaranız kaydedilmez. Gerçek numara yazmayın.',lgo:'Kod iste',lskip:'Kaydı atla',l2:'Doğrulama kodu',l2i:'SMS gönderilmedi. Deneme kodu: 123456',lcode:'6 haneli kod',lver:'Doğrula',lbad:'Geçerli uzunlukta bir numara yazın',lcbad:'Kod hatalı',ldone:'Deneme kaydı tamamlandı'});
 Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda saklanır.',svcOwn:'Kayıtlar veritabanınızda saklanır.',saving:'Kaydediliyor…',fail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',l1:'Giriş yapın',l1i:'Deneme sürümü. Gerçek müşteri bilgisi girmeyin.',mail:'E-posta',pass:'Şifre',lgo:'Giriş yap',lskip:'Örnek verilerle gez',lbad:'E-posta ve şifre yazın',lcbad:'E-posta veya şifre hatalı',lnet:'Bağlanılamadı. Sayfayı yenileyip yeniden deneyin.',logout:'Çıkış yap',paidNow:'Bugün ödendi'});
 Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out',paidNow:'Paid today'});
-Object.assign(TEXT.tr,{curL:'Yeni teklifler ve hizmet fiyatları için para birimi',curQ:'Para birimi',price:'Fiyat'});
-Object.assign(TEXT.en,{curL:'Currency for new quotes and service prices',curQ:'Currency',price:'Price'});
+Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',curQ:'Para birimi',price:'Fiyat'});
+Object.assign(TEXT.en,{curL:'Currency for new records',curQ:'Currency',price:'Price'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -105,7 +105,7 @@ let ownQ=[];
 const quotes=()=>mode==='demo'?demoQ:ownQ;
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 demoQ[1].paid=ago(3);demoQ.push({id:3,cust:'Can Misal',service:'Danışmanlık seansı',price:2500,status:'yes',date:ago(45),paid:ago(40),memo:''},{id:4,cust:'Örnek Organizasyon',service:'Danışmanlık seansı',price:400,cur:'EUR',status:'yes',date:ago(10),paid:ago(8),memo:''});
-demoQ.forEach(x=>x.cur=x.cur||'TRY');
+[...demoQ,...demoSvc].forEach(x=>x.cur=x.cur||'TRY');
 let cur='TRY';try{cur=localStorage.getItem('arvion_cur')||'TRY'}catch(e){}
 const CURS={TRY:'₺ TRY',USD:'$ USD',EUR:'€ EUR',GBP:'£ GBP'};if(!CURS[cur])cur='TRY';
 const money=(n,c=cur)=>new Intl.NumberFormat(T.loc,{style:'currency',currency:c,maximumFractionDigits:2}).format(n);
@@ -138,7 +138,7 @@ async function api(method,path,body){
 const TABLES={
  customers:{list:()=>own,order:'name',out:c=>({name:c.name,phone:c.phone||'',service:c.service||'',status:c.status,memo:c.memo||'',follow_date:c.rd||null,follow_note:c.rn||''}),
   in:r=>({id:r.id,name:r.name,phone:r.phone||'',service:r.service||'',status:r.status,memo:r.memo||'',rd:r.follow_date||'',rn:r.follow_note||''})},
- services:{list:()=>ownSvc,order:'name',out:s=>({name:s.name,price:s.price}),in:r=>({id:r.id,name:r.name,price:Number(r.price)})},
+ services:{list:()=>ownSvc,order:'name',out:s=>({name:s.name,price:s.price,currency:s.cur}),in:r=>({id:r.id,name:r.name,price:Number(r.price),cur:CURS[r.currency]?r.currency:'TRY'})},
  quotes:{list:()=>ownQ,order:'created_at.desc',out:q=>({customer_name:q.cust,service_name:q.service,price:q.price,currency:q.cur,status:q.status,paid_on:q.paid||null,memo:q.memo||''}),
   in:r=>({id:r.id,cust:r.customer_name,service:r.service_name,price:Number(r.price),cur:CURS[r.currency]?r.currency:'TRY',status:r.status,paid:r.paid_on||'',memo:r.memo||'',date:r.created_at})}};
 let snap={};
@@ -200,7 +200,7 @@ function render(){
  $('mode').textContent=T[mode]+' ⇄';$('note').textContent=s2?T[mode==='demo'?'svcDemo':'svcOwn']:T[mode+'Note'];
  document.querySelector('h1').textContent=s2?T.svcTitle:T.title;$('add').textContent=s2?T.svcAdd:T.add;$('q').placeholder=s2?T.svcSearch:T.search;$('chips').style.display=s2?'none':'';
  [...$('nav').children].forEach((b,i)=>b.className=i===tab?'on':'');
- if(s2){const k=low($('q').value.trim());$('list').innerHTML=svc().filter(x=>low(x.name).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.name)}</b></span><b>${money(x.price)}</b></button>`).join('')||`<p class="note">${svc().length?T.none:T.svcEmpty}</p>`;return}
+ if(s2){const k=low($('q').value.trim());$('list').innerHTML=svc().filter(x=>low(x.name).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.name)}</b></span><b>${money(x.price,x.cur)}</b></button>`).join('')||`<p class="note">${svc().length?T.none:T.svcEmpty}</p>`;return}
  $('chips').innerHTML=['all','follow',...STATUS].map(s=>`<button data-f="${s}" class="${s===filter?'on':''}">${T[s]} ${s==='all'?data().length:data().filter(c=>s==='follow'?c.rd:c.status===s).length}</button>`).join('');
  const q=low($('q').value.trim());
  const rows=data().filter(c=>(filter==='all'||(filter==='follow'?c.rd:c.status===filter))&&low(c.name+' '+c.phone+' '+c.service).includes(q));
@@ -229,13 +229,14 @@ function form(c){
   close();persist(T.saved)};
 }
 $('q').oninput=render;
+const curSel=(id,v)=>`<label for="${id}">${T.curQ}</label><select id="${id}">${Object.keys(CURS).map(c=>`<option value="${c}" ${c===((v&&v.cur)||cur)?'selected':''}>${CURS[c]}</option>`).join('')}</select>`;
 function svcForm(x){
- open(`<h2>${x?T.svcEdit:T.svcAdd.slice(2)}</h2><label for="s_name">${T.svcName}</label><input id="s_name" value="${esc(x&&x.name)}"><label for="s_price">${T.price} (${cur})</label><input id="s_price" type="number" inputmode="decimal" min="0" value="${x?x.price:''}"><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ open(`<h2>${x?T.svcEdit:T.svcAdd.slice(2)}</h2><label for="s_name">${T.svcName}</label><input id="s_name" value="${esc(x&&x.name)}"><label for="s_price">${T.price}</label><input id="s_price" type="number" inputmode="decimal" min="0" value="${x?x.price:''}">${curSel('s_cur',x)}<div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
  $('x').onclick=close;
  let armed=false;if(x)$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}svc().splice(svc().indexOf(x),1);close();persist(T.deleted)};
- $('s').onclick=()=>{const name=$('s_name').value.trim(),raw=$('s_price').value,price=Number(raw);
+ $('s').onclick=()=>{const name=$('s_name').value.trim(),raw=$('s_price').value,price=Number(raw),c=$('s_cur').value;
   if(!name||raw===''||!(price>=0))return toast(T.svcNeed);
-  if(x)Object.assign(x,{name,price});else{svc().unshift({id:crypto.randomUUID(),name,price});$('q').value=''}
+  if(x)Object.assign(x,{name,price,cur:c});else{svc().unshift({id:crypto.randomUUID(),name,price,cur:c});$('q').value=''}
   close();persist(T.saved)};
 }
 function quoteForm(x){
@@ -243,9 +244,9 @@ function quoteForm(x){
  const v=x||{status:'draft'};
  const opts=(list,cur)=>(cur&&!list.includes(cur)?[cur,...list]:list).map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
  const first=`<option value="">${T.pick}</option>`;
- open(`<h2>${x?T.qEdit:T.qAdd.slice(2)}</h2><label for="t_c">${T.customer}</label><select id="t_c">${first}${opts(data().map(c=>c.name),v.cust)}</select><label for="t_s">${T.service}</label><select id="t_s">${first}${opts(svc().map(s=>s.name),v.service)}</select><label for="t_p">${T.price}</label><input id="t_p" type="number" inputmode="decimal" min="0" value="${x?x.price:''}"><label for="t_cur">${T.curQ}</label><select id="t_cur">${Object.keys(CURS).map(c=>`<option value="${c}" ${c===(v.cur||cur)?'selected':''}>${CURS[c]}</option>`).join('')}</select><label for="t_st">${T.status}</label><select id="t_st">${QS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select><label for="t_pd">${T.paidOn}</label><input id="t_pd" type="date" style="min-height:46px" value="${esc(v.paid)}"><button type="button" class="line" id="t_now" style="width:100%;margin-top:8px">${T.paidNow}</button><label for="t_m">${T.memo}</label><textarea id="t_m" rows="2">${esc(v.memo)}</textarea><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ open(`<h2>${x?T.qEdit:T.qAdd.slice(2)}</h2><label for="t_c">${T.customer}</label><select id="t_c">${first}${opts(data().map(c=>c.name),v.cust)}</select><label for="t_s">${T.service}</label><select id="t_s">${first}${opts(svc().map(s=>s.name),v.service)}</select><label for="t_p">${T.price}</label><input id="t_p" type="number" inputmode="decimal" min="0" value="${x?x.price:''}">${curSel('t_cur',v)}<label for="t_st">${T.status}</label><select id="t_st">${QS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select><label for="t_pd">${T.paidOn}</label><input id="t_pd" type="date" style="min-height:46px" value="${esc(v.paid)}"><button type="button" class="line" id="t_now" style="width:100%;margin-top:8px">${T.paidNow}</button><label for="t_m">${T.memo}</label><textarea id="t_m" rows="2">${esc(v.memo)}</textarea><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
  $('t_now').onclick=()=>{$('t_pd').value=day(0);$('t_st').value='yes'};
- $('t_s').onchange=()=>{const f=svc().find(s=>s.name===$('t_s').value);if(f){$('t_p').value=f.price;$('t_cur').value=cur}};
+ $('t_s').onchange=()=>{const f=svc().find(s=>s.name===$('t_s').value);if(f){$('t_p').value=f.price;$('t_cur').value=f.cur}};
  $('x').onclick=close;
  let armed=false;if(x)$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}quotes().splice(quotes().indexOf(x),1);close();persist(T.deleted)};
  $('s').onclick=()=>{const n={cust:$('t_c').value,service:$('t_s').value,price:Number($('t_p').value),cur:$('t_cur').value,status:$('t_st').value,paid:$('t_pd').value,memo:$('t_m').value.trim()};
