@@ -65,7 +65,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
  <div class="row"><h1></h1><button class="gold" id="add"></button></div>
 </header>
 <div class="tools"><label for="cur" id="cur_l" style="margin:0 0 4px"></label><select id="cur"><option value="TRY">₺ TRY</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select><input id="q" type="search"><div class="chips" id="seg"></div><div class="chips" id="chips"></div></div>
-<main><div class="note" id="note"></div><div id="list"></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="out" style="margin-top:4px;width:100%"></button></main>
+<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="out" style="margin-top:4px;width:100%"></button></main>
 <nav id="nav"></nav>
 </div>
 <div id="sheet"><div id="panel"></div></div>
@@ -90,8 +90,8 @@ l1:'Sign up with your phone number',l1i:'Demo screen: no SMS is sent and your nu
 Object.assign(TEXT.tr,{loc:'tr-TR',l1:'Telefon numaranızla kayıt olun',l1i:'Deneme ekranı: SMS gönderilmez ve numaranız kaydedilmez. Gerçek numara yazmayın.',lgo:'Kod iste',lskip:'Kaydı atla',l2:'Doğrulama kodu',l2i:'SMS gönderilmedi. Deneme kodu: 123456',lcode:'6 haneli kod',lver:'Doğrula',lbad:'Geçerli uzunlukta bir numara yazın',lcbad:'Kod hatalı',ldone:'Deneme kaydı tamamlandı'});
 Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda saklanır.',svcOwn:'Kayıtlar veritabanınızda saklanır.',saving:'Kaydediliyor…',fail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',l1:'Giriş yapın',l1i:'Deneme sürümü. Gerçek müşteri bilgisi girmeyin.',mail:'E-posta',pass:'Şifre',lgo:'Giriş yap',lskip:'Örnek verilerle gez',lbad:'E-posta ve şifre yazın',lcbad:'E-posta veya şifre hatalı',lnet:'Bağlanılamadı. Sayfayı yenileyip yeniden deneyin.',logout:'Çıkış yap',paidNow:'Bugün ödendi'});
 Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out',paidNow:'Paid today'});
-Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',who:'Giriş yapılan hesap',curQ:'Para birimi',price:'Fiyat'});
-Object.assign(TEXT.en,{curL:'Currency for new records',who:'Signed in as',curQ:'Currency',price:'Price'});
+Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',biz:'İşletme adı (paylaşılan teklifin altına yazılır)',bizSave:'Kaydet',share:'Müşteriyle paylaş',shT:'Teklifi paylaş',shI:'Metni göndermeden önce değiştirebilirsiniz.',shGo:'Paylaş',copy:'Kopyala',copied:'Metin kopyalandı',noCopy:'Kopyalanamadı. Metni basılı tutarak kopyalayın.',dirty:'Önce değişiklikleri kaydedin',mark:'Durumu “Gönderildi” yap',msg:(q,p,b)=>`Merhaba ${q.cust},\nTeklifiniz aşağıdadır:\n\nHizmet: ${q.service}\nTutar: ${p}\n\nSorularınız için bana yazabilirsiniz.${b?'\n'+b:''}`,who:'Giriş yapılan hesap',curQ:'Para birimi',price:'Fiyat'});
+Object.assign(TEXT.en,{curL:'Currency for new records',biz:'Business name (added below shared quotes)',bizSave:'Save',share:'Share with customer',shT:'Share quote',shI:'You can edit the text before sending.',shGo:'Share',copy:'Copy',copied:'Text copied',noCopy:'Could not copy. Press and hold the text to copy it.',dirty:'Save your changes first',mark:'Mark as “Sent”',msg:(q,p,b)=>`Hello ${q.cust},\nHere is your quote:\n\nService: ${q.service}\nPrice: ${p}\n\nIf you have any questions, just reply to me.${b?'\n'+b:''}`,who:'Signed in as',curQ:'Currency',price:'Price'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -137,12 +137,24 @@ function keep(s){session=s;try{s?localStorage.setItem(SS,JSON.stringify(s)):loca
 async function auth(grant,body){
  const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(!r.ok){const e=new Error('auth');e.status=r.status;throw e}
- const j=await r.json();keep({m:(j.user&&j.user.email)||'',a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
+ const j=await r.json();keep({m:(j.user&&j.user.email)||'',b:(j.user&&j.user.user_metadata&&j.user.user_metadata.business_name)||'',a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
 }
 function signOut(){keep(null);own=[];ownSvc=[];ownQ=[];snap={};mode='demo';tab=0;close();$('login').style.display='flex';render()}
-async function api(method,path,body){
+async function fresh(){
  if(!session){signOut();throw new Error('session')}
  if(Date.now()>session.x){try{await auth('refresh_token',{refresh_token:session.r})}catch(e){if(e.status)signOut();throw e}}
+}
+// İşletme adı, giriş yapılan hesabın profilinde saklanır (ayrı tablo gerekmez).
+let demoBiz='Örnek İşletme';
+const bizName=()=>mode==='demo'?demoBiz:(session&&session.b)||'';
+async function profile(name){
+ await fresh();
+ const r=await fetch(SB+'/auth/v1/user',{method:name===undefined?'GET':'PUT',headers:{apikey:PK,Authorization:'Bearer '+session.a,'Content-Type':'application/json'},body:name===undefined?undefined:JSON.stringify({data:{business_name:name}})});
+ if(!r.ok)throw new Error(r.status);
+ const u=await r.json();keep({...session,m:u.email||'',b:(u.user_metadata&&u.user_metadata.business_name)||''});
+}
+async function api(method,path,body){
+ await fresh();
  const r=await fetch(SB+'/rest/v1/'+path,{method,headers:{apikey:PK,Authorization:'Bearer '+session.a,'Content-Type':'application/json',Prefer:'return=representation'},body:body&&JSON.stringify(body)});
  if(!r.ok){let c='';try{c=(await r.json()).code||''}catch(_){}throw new Error(r.status+' '+c)}
  return r.json();
@@ -178,10 +190,10 @@ function persist(msg){
  chain=chain.then(async()=>{try{await sync();toast(msg)}catch(e){if(!session)return;try{await load()}catch(_){}toast(T.fail+' ('+e.message+')',12000);render()}});
 }
 async function enter(){
- await load();mode='own';tab=0;filter=qf='all';$('login').style.display='none';render();
+ await Promise.all([load(),profile().catch(()=>{})]);if(!session)return;mode='own';tab=0;filter=qf='all';$('login').style.display='none';render();
 }
 function render(){
- $('out').style.display=session&&tab===0?'':'none';$('who').textContent=session&&session.m&&tab===0?T.who+': '+session.m:'';
+ $('out').style.display=session&&tab===0?'':'none';$('bizbox').style.display=tab===0?'':'none';$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&tab===0?T.who+': '+session.m:'';
  $('cur').style.display=$('cur_l').style.display=tab===0?'':'none';$('cur_l').textContent=T.curL;
  const home=tab===0||tab===3;$('q').style.display=$('add').style.display=home?'none':'';
  if(tab===3){
@@ -256,7 +268,8 @@ function quoteForm(x){
  const v=x||{status:'draft'};
  const opts=(list,cur)=>(cur&&!list.includes(cur)?[cur,...list]:list).map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
  const first=`<option value="">${T.pick}</option>`;
- open(`<h2>${x?T.qEdit:T.qAdd.slice(2)}</h2><label for="t_c">${T.customer}</label><select id="t_c">${first}${opts(data().map(c=>c.name),v.cust)}</select><label for="t_s">${T.service}</label><select id="t_s">${first}${opts(svc().map(s=>s.name),v.service)}</select><label for="t_p">${T.price}</label><input id="t_p" type="number" inputmode="decimal" min="0" value="${x?x.price:''}">${curSel('t_cur',v)}<label for="t_st">${T.status}</label><select id="t_st">${QS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select><label for="t_pd">${T.paidOn}</label><input id="t_pd" type="date" style="min-height:46px" value="${esc(v.paid)}"><button type="button" class="line" id="t_now" style="width:100%;margin-top:8px">${T.paidNow}</button><label for="t_m">${T.memo}</label><textarea id="t_m" rows="2">${esc(v.memo)}</textarea><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ open(`<h2>${x?T.qEdit:T.qAdd.slice(2)}</h2>${x?`<button type="button" class="gold" id="t_sh" style="width:100%;margin-top:10px">${T.share}</button>`:''}<label for="t_c">${T.customer}</label><select id="t_c">${first}${opts(data().map(c=>c.name),v.cust)}</select><label for="t_s">${T.service}</label><select id="t_s">${first}${opts(svc().map(s=>s.name),v.service)}</select><label for="t_p">${T.price}</label><input id="t_p" type="number" inputmode="decimal" min="0" value="${x?x.price:''}">${curSel('t_cur',v)}<label for="t_st">${T.status}</label><select id="t_st">${QS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select><label for="t_pd">${T.paidOn}</label><input id="t_pd" type="date" style="min-height:46px" value="${esc(v.paid)}"><button type="button" class="line" id="t_now" style="width:100%;margin-top:8px">${T.paidNow}</button><label for="t_m">${T.memo}</label><textarea id="t_m" rows="2">${esc(v.memo)}</textarea><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ if(x){const vals=()=>['c','s','p','cur','st','pd','m'].map(k=>$('t_'+k).value).join('|'),was=vals();$('t_sh').onclick=()=>vals()!==was?toast(T.dirty):shareQuote(x)}
  $('t_now').onclick=()=>{$('t_pd').value=day(0);$('t_st').value='yes'};
  $('t_s').onchange=()=>{const f=svc().find(s=>s.name===$('t_s').value);if(f){$('t_p').value=f.price;$('t_cur').value=f.cur}};
  $('x').onclick=close;
@@ -267,6 +280,19 @@ function quoteForm(x){
   if(x)Object.assign(x,n);else{quotes().unshift({id:crypto.randomUUID(),date:new Date().toISOString(),...n});qf='all';$('q').value=''}
   close();persist(T.saved)};
 }
+function shareQuote(x){
+ open(`<h2>${T.shT}</h2><label for="h_t">${T.shI}</label><textarea id="h_t" rows="10">${esc(T.msg(x,money(x.price,x.cur),bizName()))}</textarea>${x.status==='draft'?`<button class="line" id="h_m" style="width:100%;margin-top:10px;display:none">${T.mark}</button>`:''}<div class="actions"><button class="line" id="x">${T.close}</button><button class="line" id="h_c">${T.copy}</button><button class="gold" id="h_g">${T.shGo}</button></div>`);
+ const done=()=>{if($('h_m'))$('h_m').style.display=''};
+ const copy=async()=>{try{await navigator.clipboard.writeText($('h_t').value);toast(T.copied);done()}catch(e){toast(T.noCopy,5000)}};
+ $('x').onclick=close;$('h_c').onclick=copy;
+ $('h_g').onclick=async()=>{if(!navigator.share)return copy();try{await navigator.share({text:$('h_t').value});done()}catch(e){if(e.name!=='AbortError')copy()}};
+ if($('h_m'))$('h_m').onclick=()=>{x.status='sent';close();persist(T.saved)};
+}
+$('biz_s').onclick=async()=>{const n=$('biz').value.trim();$('biz').blur();
+ if(mode==='demo'){demoBiz=n;render();return toast(T.saved)}
+ $('biz_s').disabled=true;toast(T.saving);
+ try{await profile(n);render();toast(T.saved)}catch(e){toast(T.fail)}
+ $('biz_s').disabled=false};
 $('seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){sub=b.dataset.v;$('q').value='';render()}};
 $('add').onclick=()=>tab===2?(sub==='s'?svcForm():quoteForm()):form();
 $('mode').onclick=()=>{if(mode==='demo'&&!session){$('login').style.display='flex';return}mode=mode==='demo'?'own':'demo';filter='all';$('q').value='';render()};
