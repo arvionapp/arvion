@@ -65,7 +65,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
  <div class="row"><h1></h1><button class="gold" id="add"></button></div>
 </header>
 <div class="tools"><label for="cur" id="cur_l" style="margin:0 0 4px"></label><select id="cur"><option value="TRY">₺ TRY</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select><input id="q" type="search"><div class="chips" id="seg"></div><div class="chips" id="chips"></div></div>
-<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="bak" style="width:100%;margin:4px 0 6px"></button><button class="line" id="out" style="margin-top:4px;width:100%"></button></main>
+<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="bak" style="width:100%;margin:4px 0 6px"></button><button class="line" id="out" style="margin-top:4px;width:100%"></button><button id="del" style="width:100%;margin-top:18px;font-size:14px;color:#b3403a;text-decoration:underline"></button></main>
 <nav id="nav"></nav>
 </div>
 <div id="sheet"><div id="panel"></div></div>
@@ -97,6 +97,8 @@ Object.assign(TEXT.tr,{forgot:'Şifremi unuttum',fMail:'Önce e-posta adresinizi
 Object.assign(TEXT.en,{forgot:'Forgot password',fMail:'Enter your email address first',fSent:'If this email is registered, a reset link has been sent. Check your spam folder too.',fLimit:'Too many requests. Try again in an hour.',fNoAuth:'Emails cannot be sent to this address during testing.',fFail:'Could not send the email. Try again later.',fOld:'This link has expired or was already used. Request a new one.',n1:'Set a new password',n1i:'Use at least 8 characters, and not a password you use elsewhere.',nPass:'New password',nPass2:'New password (again)',nGo:'Save password',nShort:'Use at least 8 characters',nDiff:'The passwords do not match',nSame:'The new password must be different from the old one',nWeak:'This password is weak. Choose a longer one.',nFail:'Could not save the password. Try again.',nDone:'Password changed. Sign in to the ARVION app with your new password.'});
 Object.assign(TEXT.tr,{bak:'Yedeğimi indir',bakT:'Yedek',bakW:'Hazırlanıyor…',bakOk:(c,s,q)=>`${c} müşteri, ${s} hizmet ve ${q} teklif hazır.`,bakI:'Açılan menüden “Dosyalar’a Kaydet”i seçin. Dosyada müşteri bilgileri vardır, başkalarıyla paylaşmayın.',bakGo:'Dosyayı kaydet',bakBad:'Yedek hazırlanamadı. İnternetinizi kontrol edip tekrar deneyin.',cs:'Müşteriler',date:'Tarih',paidD:'Ödeme tarihi',fDate:'Takip tarihi',amt:'Tutar'});
 Object.assign(TEXT.en,{bak:'Download my backup',bakT:'Backup',bakW:'Preparing…',bakOk:(c,s,q)=>`Ready: ${c} customers, ${s} services, ${q} quotes.`,bakI:'Choose “Save to Files” in the menu that opens. The file contains customer details, so do not share it.',bakGo:'Save file',bakBad:'Could not prepare the backup. Check your connection and try again.',cs:'Customers',date:'Date',paidD:'Payment date',fDate:'Follow-up date',amt:'Amount'});
+Object.assign(TEXT.tr,{delA:'Hesabımı sil',delI:'Hesabınız ve yukarıdaki kayıtların hepsi kalıcı olarak silinir. Bu işlem geri alınamaz.',delN:(c,s,q)=>`${c} müşteri, ${s} hizmet, ${q} teklif`,delB:'Önce yedeğimi al',delW:'SİL',delL:'Onaylamak için SİL yazın',delGo:'Kalıcı olarak sil',delP:'Siliniyor…',delOk:'Hesabınız ve kayıtlarınız silindi.',delBad:'Silinip silinmediği doğrulanamadı. İnternetinizi kontrol edip yeniden giriş yapmayı deneyin.'});
+Object.assign(TEXT.en,{delA:'Delete my account',delI:'Your account and all the records above will be permanently deleted. This cannot be undone.',delN:(c,s,q)=>`${c} customers, ${s} services, ${q} quotes`,delB:'Get my backup first',delW:'DELETE',delL:'Type DELETE to confirm',delGo:'Delete permanently',delP:'Deleting…',delOk:'Your account and records were deleted.',delBad:'Could not confirm the deletion. Check your connection and try signing in again.'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -162,7 +164,7 @@ async function api(method,path,body){
  await fresh();
  const r=await fetch(SB+'/rest/v1/'+path,{method,headers:{apikey:PK,Authorization:'Bearer '+session.a,'Content-Type':'application/json',Prefer:'return=representation'},body:body&&JSON.stringify(body)});
  if(!r.ok){let c='';try{c=(await r.json()).code||''}catch(_){}throw new Error(r.status+' '+c)}
- return r.json();
+ return r.status===204?null:r.json();
 }
 const TABLES={
  customers:{list:()=>own,order:'name',out:c=>({name:c.name,phone:c.phone||'',service:c.service||'',status:c.status,memo:c.memo||'',follow_date:c.rd||null,follow_note:c.rn||''}),
@@ -209,7 +211,7 @@ async function enter(){
  await Promise.all([load(),profile().catch(()=>{})]);if(!session)return;mode='own';tab=0;filter=qf='all';$('login').style.display='none';render();
 }
 function render(){
- $('out').style.display=session&&tab===0?'':'none';$('bak').style.display=session&&mode==='own'&&tab===0?'':'none';$('bak').textContent=T.bak;$('bizbox').style.display=tab===0?'':'none';$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&tab===0?T.who+': '+session.m:'';
+ $('out').style.display=session&&tab===0?'':'none';$('del').style.display=session&&mode==='own'&&tab===0?'':'none';$('del').textContent=T.delA;$('bak').style.display=session&&mode==='own'&&tab===0?'':'none';$('bak').textContent=T.bak;$('bizbox').style.display=tab===0?'':'none';$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&tab===0?T.who+': '+session.m:'';
  $('cur').style.display=$('cur_l').style.display=tab===0?'':'none';$('cur_l').textContent=T.curL;
  const home=tab===0||tab===3;$('q').style.display=$('add').style.display=home?'none':'';
  if(tab===3){
@@ -400,6 +402,16 @@ $('bak').onclick=async()=>{
  btn.onclick=async()=>{
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast(T.bakBad,5000)}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+};
+// ---- HESAP SİLME: veritabanındaki delete_my_account işlemi yalnızca giriş yapan kişiyi siler. ----
+$('del').onclick=()=>{
+ open(`<h2>${T.delA}</h2><p style="margin-top:10px;font-weight:600;overflow-wrap:anywhere">${esc(session.m)}</p><p>${T.delN(own.length,ownSvc.length,ownQ.length)}</p><p class="note" style="font-size:14px">${T.delI}</p><button class="line" id="d_b" style="width:100%">${T.delB}</button><label for="d_w">${T.delL}</label><input id="d_w" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><div class="actions"><button class="line" id="x">${T.cancel}</button><button id="d_g" disabled style="opacity:.4;background:#b3403a;color:#fff;border-radius:10px;font-weight:700">${T.delGo}</button></div>`);
+ const w=$('d_w'),g=$('d_g'),up=t=>t.trim().toUpperCase().replace(/İ/g,'I'),ok=()=>up(w.value)===up(T.delW);
+ $('x').onclick=close;$('d_b').onclick=()=>$('bak').onclick();
+ w.oninput=()=>{g.disabled=!ok();g.style.opacity=ok()?1:.4};
+ g.onclick=async()=>{if(!ok())return;g.disabled=w.disabled=$('x').disabled=$('d_b').disabled=true;g.textContent=T.delP;
+  try{await chain;await api('POST','rpc/delete_my_account',{});signOut();$('l_mail').value=$('l_pass').value='';toast(T.delOk,9000)}
+  catch(e){close();toast(T.delBad,9000)}};
 };
 $('biz_s').onclick=async()=>{const n=$('biz').value.trim();$('biz').blur();
  if(mode==='demo'){demoBiz=n;render();return toast(T.saved)}
