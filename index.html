@@ -65,7 +65,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
  <div class="row"><h1></h1><button class="gold" id="add"></button></div>
 </header>
 <div class="tools"><label for="cur" id="cur_l" style="margin:0 0 4px"></label><select id="cur"><option value="TRY">₺ TRY</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select><input id="q" type="search"><div class="chips" id="seg"></div><div class="chips" id="chips"></div></div>
-<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="out" style="margin-top:4px;width:100%"></button></main>
+<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="bak" style="width:100%;margin:4px 0 6px"></button><button class="line" id="out" style="margin-top:4px;width:100%"></button></main>
 <nav id="nav"></nav>
 </div>
 <div id="sheet"><div id="panel"></div></div>
@@ -95,6 +95,8 @@ Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',biz:'İşletme ad
 Object.assign(TEXT.en,{curL:'Currency for new records',biz:'Business name (added below shared quotes)',bizSave:'Save',share:'Share with customer',shT:'Share quote',shI:'You can edit the text before sending.',shGo:'Share',copy:'Copy',copied:'Text copied',noCopy:'Could not copy. Press and hold the text to copy it.',dirty:'Save your changes first',mark:'Mark as “Sent”',pdf:'Create as PDF',pdfT:'PDF quote',pdfI:'Description for the customer (optional, not saved)',pdfH:'Example: Price includes an album and 200 photos.',pdfGo:'Share PDF',pdfBad:'Could not create the PDF. Try again.',pTitle:'Quote',pTo:'Prepared for',pDate:'Date',pAmount:'Amount',pTotal:'Total',pDesc:'Description',pFoot:'This document is a quote, not an invoice.',msg:(q,p,b)=>`Hello ${q.cust},\nHere is your quote:\n\nService: ${q.service}\nPrice: ${p}\n\nIf you have any questions, just reply to me.${b?'\n'+b:''}`,who:'Signed in as',curQ:'Currency',price:'Price'});
 Object.assign(TEXT.tr,{forgot:'Şifremi unuttum',fMail:'Önce e-posta adresinizi yazın',fSent:'Bu e-posta kayıtlıysa şifre yenileme bağlantısı gönderildi. Gereksiz (spam) klasörüne de bakın.',fLimit:'Çok sık istendi. Bir saat sonra tekrar deneyin.',fNoAuth:'Test aşamasında bu adrese e-posta gönderilemiyor.',fFail:'E-posta gönderilemedi. Daha sonra tekrar deneyin.',fOld:'Bağlantının süresi dolmuş veya daha önce kullanılmış. Yenisini isteyin.',n1:'Yeni şifre belirleyin',n1i:'En az 8 karakter yazın. Başka yerde kullandığınız bir şifreyi kullanmayın.',nPass:'Yeni şifre',nPass2:'Yeni şifre (tekrar)',nGo:'Şifreyi kaydet',nShort:'Şifre en az 8 karakter olmalı',nDiff:'İki şifre aynı değil',nSame:'Yeni şifre eskisinden farklı olmalı',nWeak:'Bu şifre zayıf. Daha uzun bir şifre seçin.',nFail:'Şifre kaydedilemedi. Tekrar deneyin.',nDone:'Şifreniz değişti. ARVION uygulamasına yeni şifrenizle girin.'});
 Object.assign(TEXT.en,{forgot:'Forgot password',fMail:'Enter your email address first',fSent:'If this email is registered, a reset link has been sent. Check your spam folder too.',fLimit:'Too many requests. Try again in an hour.',fNoAuth:'Emails cannot be sent to this address during testing.',fFail:'Could not send the email. Try again later.',fOld:'This link has expired or was already used. Request a new one.',n1:'Set a new password',n1i:'Use at least 8 characters, and not a password you use elsewhere.',nPass:'New password',nPass2:'New password (again)',nGo:'Save password',nShort:'Use at least 8 characters',nDiff:'The passwords do not match',nSame:'The new password must be different from the old one',nWeak:'This password is weak. Choose a longer one.',nFail:'Could not save the password. Try again.',nDone:'Password changed. Sign in to the ARVION app with your new password.'});
+Object.assign(TEXT.tr,{bak:'Yedeğimi indir',bakT:'Yedek',bakW:'Hazırlanıyor…',bakOk:(c,s,q)=>`${c} müşteri, ${s} hizmet ve ${q} teklif hazır.`,bakI:'Açılan menüden “Dosyalar’a Kaydet”i seçin. Dosyada müşteri bilgileri vardır, başkalarıyla paylaşmayın.',bakGo:'Dosyayı kaydet',bakBad:'Yedek hazırlanamadı. İnternetinizi kontrol edip tekrar deneyin.',cs:'Müşteriler',date:'Tarih',paidD:'Ödeme tarihi',fDate:'Takip tarihi',amt:'Tutar'});
+Object.assign(TEXT.en,{bak:'Download my backup',bakT:'Backup',bakW:'Preparing…',bakOk:(c,s,q)=>`Ready: ${c} customers, ${s} services, ${q} quotes.`,bakI:'Choose “Save to Files” in the menu that opens. The file contains customer details, so do not share it.',bakGo:'Save file',bakBad:'Could not prepare the backup. Check your connection and try again.',cs:'Customers',date:'Date',paidD:'Payment date',fDate:'Follow-up date',amt:'Amount'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -178,8 +180,10 @@ function readLink(){
  else if(h.has('error'))oldLink=true;
 }
 readLink();window.addEventListener('hashchange',()=>{readLink();if(recovery){$('login').style.display='flex';paintLogin()}});
+// Veritabanı bir seferde en çok 1000 satır verir; hepsi gelene kadar devam et.
+async function all(n){const out=[];for(;;){const p=await api('GET',n+'?select=*&order='+TABLES[n].order+',id&limit=1000&offset='+out.length);out.push(...p);if(p.length<1000)return out}}
 async function load(){
- const names=Object.keys(TABLES),res=await Promise.all(names.map(n=>api('GET',n+'?select=*&order='+TABLES[n].order)));
+ const names=Object.keys(TABLES),res=await Promise.all(names.map(n=>all(n)));
  const rows={};names.forEach((n,i)=>{rows[n]=res[i].map(TABLES[n].in);snap[n]=new Map(rows[n].map(x=>[x.id,JSON.stringify(TABLES[n].out(x))]))});
  own=rows.customers;ownSvc=rows.services;ownQ=rows.quotes;
 }
@@ -205,7 +209,7 @@ async function enter(){
  await Promise.all([load(),profile().catch(()=>{})]);if(!session)return;mode='own';tab=0;filter=qf='all';$('login').style.display='none';render();
 }
 function render(){
- $('out').style.display=session&&tab===0?'':'none';$('bizbox').style.display=tab===0?'':'none';$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&tab===0?T.who+': '+session.m:'';
+ $('out').style.display=session&&tab===0?'':'none';$('bak').style.display=session&&mode==='own'&&tab===0?'':'none';$('bak').textContent=T.bak;$('bizbox').style.display=tab===0?'':'none';$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&tab===0?T.who+': '+session.m:'';
  $('cur').style.display=$('cur_l').style.display=tab===0?'':'none';$('cur_l').textContent=T.curL;
  const home=tab===0||tab===3;$('q').style.display=$('add').style.display=home?'none':'';
  if(tab===3){
@@ -358,6 +362,45 @@ function pdfSheet(x){
  if(mark)mark.onclick=()=>{x.status='sent';close();persist(T.saved)};
  make();
 }
+// ---- YEDEK: Excel dosyası telefonda oluşturulur. ----
+function zip(files){
+ const enc=new TextEncoder(),tab=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+ const crc=b=>{let c=-1;for(const x of b)c=tab[(c^x)&255]^(c>>>8);return(c^-1)>>>0};
+ const rec=(sig,vals)=>{const v=new DataView(new ArrayBuffer(4+vals.reduce((a,x)=>a+x[0],0)));v.setUint32(0,sig,true);let p=4;for(const [z,x] of vals){z===2?v.setUint16(p,x,true):v.setUint32(p,x,true);p+=z}return new Uint8Array(v.buffer)};
+ const out=[],dir=[];let at=0,dl=0;
+ for(const [name,txt] of files){const n=enc.encode(name),d=enc.encode(txt),c=crc(d),common=[[2,20],[2,2048],[2,0],[2,0],[2,33],[4,c],[4,d.length],[4,d.length],[2,n.length],[2,0]];
+  const h=rec(0x04034b50,common),e=rec(0x02014b50,[[2,20],...common,[2,0],[2,0],[2,0],[4,0],[4,at]]);
+  out.push(h,n,d);dir.push(e,n);at+=h.length+n.length+d.length;dl+=e.length+n.length}
+ return [...out,...dir,rec(0x06054b50,[[2,0],[2,0],[2,files.length],[2,files.length],[4,dl],[4,at],[2,0]])];
+}
+function xlsx(sheets){
+ const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',D='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/',CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const clean=t=>esc(String(t??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,''));
+ const cell=(v,b)=>typeof v==='number'?`<c><v>${v}</v></c>`:`<c t="inlineStr"${b?' s="1"':''}><is><t xml:space="preserve">${clean(v)}</t></is></c>`;
+ const sheet=rows=>`${X}<worksheet xmlns="${M}"><cols><col min="1" max="${rows[0].length}" width="22" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>`<row>${r.map(v=>cell(v,!i)).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ const files=[['[Content_Types].xml',`${X}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT}worksheet+xml"/>`).join('')}</Types>`],
+  ['_rels/.rels',`${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${D}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',`${X}<workbook xmlns="${M}" xmlns:r="${D}"><sheets>${sheets.map((s,i)=>`<sheet name="${clean(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+  ['xl/_rels/workbook.xml.rels',`${X}<Relationships xmlns="${P}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${D}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId99" Type="${D}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',`${X}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0" xfId="0"/><xf fontId="1" xfId="0" applyFont="1"/></cellXfs></styleSheet>`],
+  ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheet(s[1])])];
+ return new Blob(zip(files),{type:CT+'sheet'});
+}
+$('bak').onclick=async()=>{
+ open(`<h2>${T.bakT}</h2><p id="b_n" style="margin-top:10px;font-weight:600">${T.bakW}</p><p class="note">${T.bakI}</p><div class="actions"><button class="line" id="x">${T.close}</button><button class="gold" id="b_g" disabled style="opacity:.5">${T.bakGo}</button></div>`);
+ $('x').onclick=close;const btn=$('b_g'),info=$('b_n');let file;
+ try{await chain;await load();
+  const d=x=>x?iso(new Date(x)):'';
+  const b=xlsx([[T.cs,[[T.name,T.phone,T.service,T.status,T.fDate,T.rn,T.memo],...own.map(c=>[c.name,c.phone,c.service,T[c.status],c.rd,c.rn,c.memo])]],
+   [T.svcTitle,[[T.svcName,T.price,T.curQ],...ownSvc.map(s=>[s.name,s.price,s.cur])]],
+   [T.qTitle,[[T.customer,T.service,T.amt,T.curQ,T.status,T.date,T.paidD,T.memo],...ownQ.map(q=>[q.cust,q.service,q.price,q.cur,T[q.status],d(q.date),q.paid,q.memo])]]]);
+  file=new File([b],'ARVION-'+(T===TEXT.en?'backup':'yedek')+'-'+day(0)+'.xlsx',{type:b.type});
+  render();info.textContent=T.bakOk(own.length,ownSvc.length,ownQ.length);btn.disabled=false;btn.style.opacity=1}
+ catch(e){info.textContent=T.bakBad;return}
+ btn.onclick=async()=>{
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast(T.bakBad,5000)}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+};
 $('biz_s').onclick=async()=>{const n=$('biz').value.trim();$('biz').blur();
  if(mode==='demo'){demoBiz=n;render();return toast(T.saved)}
  $('biz_s').disabled=true;toast(T.saving);
