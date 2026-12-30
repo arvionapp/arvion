@@ -56,25 +56,36 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
 :root.app{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 .app header{padding-top:32px}
 .app nav button{padding:12px 2px;min-height:54px}
+#l_role{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none}
+#l_role button{border:1px solid #f7f4ee55;border-radius:10px;min-height:46px;padding:6px 2px;font-size:15px;font-weight:600}
+#l_role [aria-pressed=true]{border:2px solid var(--gold);color:var(--gold);font-weight:700}
+#side{position:fixed;inset:0;background:#050a14aa;display:none;z-index:6}
+#side>div{width:min(290px,82%);height:100%;background:var(--navy);color:#f7f4ee;border-right:1px solid var(--gold);display:flex;flex-direction:column;gap:4px;overflow-y:auto;padding:max(18px,calc(env(safe-area-inset-top,0px) + 12px)) 14px max(18px,env(safe-area-inset-bottom,0px))}
+#side_l button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:13px 14px;border-radius:12px;font-weight:600}
+#side_l small{color:#aab2c3;font-size:12px;font-weight:400}
+#side_l .on{background:var(--gold);color:#101d33}#side_l .on small{color:#101d33}
+#side_w{margin-top:auto;padding:12px 14px 0;font-size:13px;color:#aab2c3;overflow-wrap:anywhere}
 </style>
 <script>if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('app')</script>
 </head>
 <body>
 <div id="app">
 <header>
- <div class="row"><div><div class="brand">ARVION</div><div class="slogan">Your business, simplified.</div></div><div style="display:flex;gap:6px"><button class="line" data-lang></button><button class="line" id="mode"></button></div></div>
+ <div class="row"><button id="burger" aria-expanded="false" style="flex:none;width:44px;min-height:44px;margin-left:-10px;font-size:24px;line-height:1">☰</button><div class="grow"><div class="brand">ARVION</div><div class="slogan">Your business, simplified.</div></div><button class="line" id="mode"></button></div>
  <div class="row"><h1></h1><button class="gold" id="add"></button></div>
 </header>
 <div class="tools"><label for="cur" id="cur_l" style="margin:0 0 4px"></label><select id="cur"><option value="TRY">₺ TRY</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select><input id="q" type="search"><div class="chips" id="seg"></div><div class="chips" id="chips"></div></div>
-<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="team" style="width:100%;margin:4px 0"></button><button class="line" id="bak" style="width:100%;margin:4px 0 6px"></button><button class="line" id="out" style="margin-top:4px;width:100%"></button><button id="del" style="width:100%;margin-top:18px;font-size:14px;color:#b3403a;text-decoration:underline"></button><a class="priv" id="privp" href="privacy.html" style="display:block;color:var(--ink);text-align:center;padding:12px;font-size:14px"></a></main>
+<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="lang" data-lang style="width:100%;margin:4px 0"></button><button class="line" id="bak" style="width:100%;margin:4px 0 6px"></button><button class="line" id="out" style="margin-top:4px;width:100%"></button><button id="del" style="width:100%;margin-top:18px;font-size:14px;color:#b3403a;text-decoration:underline"></button><a class="priv" id="privp" href="privacy.html" style="display:block;color:var(--ink);text-align:center;padding:12px;font-size:14px"></a></main>
 <nav id="nav"></nav>
 </div>
+<div id="side"><div role="dialog" aria-modal="true"><div class="row" style="margin-bottom:12px"><span class="brand">ARVION</span><button id="side_x" style="width:44px;min-height:44px;font-size:20px">✕</button></div><div id="side_l"></div><div id="side_w"></div></div></div>
 <div id="sheet"><div id="panel"></div></div>
 <div id="login" style="position:fixed;inset:0;z-index:8;background:var(--navy);color:#f7f4ee;display:flex;flex-direction:column;gap:12px;padding:max(28px,calc(env(safe-area-inset-top,0px) + 14px)) 28px max(28px,env(safe-area-inset-bottom,0px));overflow-y:auto">
  <div class="row" style="margin-top:auto"><div class="brand">ARVION</div><button class="line" data-lang></button></div><h2 id="l_title"></h2>
+ <div id="l_role" role="group"><button type="button" data-r="admin"></button><button type="button" data-r="staff"></button><button type="button" data-r="client"></button></div>
  <p id="l_info" style="font-size:13px"></p>
  <input id="l_mail" type="email" autocomplete="username" autocapitalize="off" style="color:var(--ink)">
- <div style="position:relative;flex:none"><input id="l_pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:var(--ink);padding-right:88px"><button id="l_eye" type="button" aria-pressed="false" style="position:absolute;right:0;top:0;bottom:0;padding:0 14px;color:#101d33;font-size:14px;font-weight:700"></button></div>
+ <div id="l_pbox" style="position:relative;flex:none"><input id="l_pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:var(--ink);padding-right:88px"><button id="l_eye" type="button" aria-pressed="false" style="position:absolute;right:0;top:0;bottom:0;padding:0 14px;color:#101d33;font-size:14px;font-weight:700"></button></div>
  <input id="l_pass2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:var(--ink);display:none">
  <label id="l_okbox" style="display:none;align-items:center;gap:12px;margin:0;color:#f7f4ee;font-size:14px"><input id="l_ok" type="checkbox" style="flex:none;width:24px;height:24px;padding:0;accent-color:#c9ae7c"><span id="l_oktext"></span></label>
  <button class="gold" id="l_go"></button><button id="l_join" style="border:1px solid var(--gold);border-radius:10px;padding:8px 14px"></button><button id="l_forgot"></button><button id="l_skip"></button><a class="priv" href="privacy.html" style="margin-bottom:auto;color:#d8d3c8;text-align:center;padding:10px;font-size:14px"></a>
@@ -108,6 +119,13 @@ Object.assign(TEXT.en,{cal:'Add to calendar',calI:'Your calendar will notify you
 Object.assign(TEXT.tr,{eye:'Göster',eyeOff:'Gizle',eyeL:'Şifreyi göster'});Object.assign(TEXT.en,{eye:'Show',eyeOff:'Hide',eyeL:'Show password'});
 Object.assign(TEXT.tr,{team:'İşletme',teamNote:b=>b+' müşterileri. Yalnızca görüntüleyebilirsiniz.',teamEmpty:'İşletme henüz müşteri eklememiş.',tm:'Personel',tmI:'Personel, müşterilerinizi ve detaylarını yalnızca görür. Teklifleri, fiyatları ve geliri göremez.',tmMail:'Personelin e-postası',tmAdd:'Personel ekle',tmOk:'Eklendi. Bu e-postayla ARVION’a girince daveti görecek.',tmWait:'Davet bekliyor',tmOn:'Erişimi var',tmDel:'Çıkar',tmSure:'Onayla',tmGone:'Personel çıkarıldı',tmNone:'Henüz personel yok.',tmHave:'Bu e-posta zaten ekli',tmSelf:'Kendi e-postanızı ekleyemezsiniz',tmBad:'İşlem yapılamadı. İnternetinizi kontrol edip tekrar deneyin.',inv:'Personel daveti',invI:'sizi personel olarak ekledi. Kabul ederseniz bu işletmenin müşterilerini görebilirsiniz. Tanımıyorsanız reddedin.',invY:'Kabul et',invN:'Reddet',invNo:'Davet reddedildi'});
 Object.assign(TEXT.en,{team:'Business',teamNote:b=>'Customers of '+b+'. View only.',teamEmpty:'The business has not added any customers yet.',tm:'Staff',tmI:'Staff can only view your customers and their details. They cannot see quotes, prices or income.',tmMail:'Staff member’s email',tmAdd:'Add staff',tmOk:'Added. They will see the invitation when they sign in to ARVION with this email.',tmWait:'Invitation pending',tmOn:'Has access',tmDel:'Remove',tmSure:'Confirm',tmGone:'Staff member removed',tmNone:'No staff yet.',tmHave:'This email is already added',tmSelf:'You cannot add your own email',tmBad:'That did not work. Check your connection and try again.',inv:'Staff invitation',invI:'added you as staff. If you accept, you can view this business’s customers. Decline if you do not know them.',invY:'Accept',invN:'Decline',invNo:'Invitation declined'});
+Object.assign(TEXT.tr,{tm:'Erişim izinleri',tmI:'Eklediğiniz kişi giriş ekranında “Personel”i seçer. Müşterilerinizi ve detaylarını yalnızca görür; teklifleri, fiyatları ve geliri göremez.',tmMail:'Erişim verilecek kişinin e-postası',tmAdd:'Erişim ver',tmOk:'Eklendi. Bu e-postayla “Personel” girişi yapınca daveti görecek.',tmGone:'Erişim kaldırıldı',tmNone:'Henüz kimseye erişim vermediniz.',rl:{admin:'Yönetici',staff:'Personel',client:'Müşteri'},rlL:'Giriş türü',sI:'Yöneticinizin eklediği e-postayla giriş yapın. Deneme sürümüdür, gerçek müşteri bilgisi girmeyin.',cI:'Müşteri girişi henüz açık değil, hazırlanıyor.',sNo:'Bu hesabın personel erişimi yok. Yöneticinizden bu e-postayı eklemesini isteyin. İşletme sahibiyseniz “Yönetici”yi seçin.',sHint:'Personelseniz çıkış yapıp giriş ekranında “Personel”i seçin.',sWait:'Daveti kabul edince müşteriler burada görünür.'});
+Object.assign(TEXT.en,{tm:'Access permissions',tmI:'The person you add chooses “Staff” on the sign-in screen. They can only view your customers and their details, not quotes, prices or income.',tmMail:'Email of the person to give access',tmAdd:'Give access',tmOk:'Added. They will see the invitation when they sign in as “Staff” with this email.',tmGone:'Access removed',tmNone:'You have not given anyone access yet.',rl:{admin:'Admin',staff:'Staff',client:'Customer'},rlL:'Sign-in type',sI:'Sign in with the email your admin added. This is a test version, so do not enter real customer data.',cI:'Customer sign-in is not open yet. It is being prepared.',sNo:'This account has no staff access. Ask your admin to add this email. If you own the business, choose “Admin”.',sHint:'If you are staff, sign out and choose “Staff” on the sign-in screen.',sWait:'Customers will appear here once you accept the invitation.'});
+Object.assign(TEXT.tr,{tm:'Kullanıcılar',sideT:'Yan menü',s_menu:'Menü',s_stock:'Ürün stoğu',s_news:'Duyurular',s_users:'Kullanıcılar',s_set:'Ayarlar',wip:'Hazırlanıyor',wipI:'Bu bölüm henüz çalışmıyor, hazırlanıyor.',d_menu:'Müşterilerinizin göreceği ürün ve hizmet listesi burada olacak.',d_stock:'Eldeki ürünler ve adetleri burada olacak.',d_news:'İşletme duyuruları burada olacak.',uDemo:'Kullanıcıları görmek için giriş yapın',uStaff:'Kullanıcıları yalnızca yönetici ekleyip çıkarabilir.',uMe:'siz'});
+Object.assign(TEXT.en,{tm:'Users',sideT:'Side menu',s_menu:'Menu',s_stock:'Product stock',s_news:'Announcements',s_users:'Users',s_set:'Settings',wip:'Coming soon',wipI:'This section does not work yet. It is being prepared.',d_menu:'The product and service list your customers will see goes here.',d_stock:'Products in stock and their quantities go here.',d_news:'Business announcements go here.',uDemo:'Sign in to see users',uStaff:'Only the admin can add or remove users.',uMe:'you'});
+// GİRİŞ TÜRÜ: yalnızca hangi ekranın açılacağını seçer. Kimin neyi görebileceğini veritabanı denetler.
+const RKEY='arvion_role';let role=null;try{role=localStorage.getItem(RKEY)}catch(e){}if(role!=='admin'&&role!=='staff')role=null;
+function setRole(v,save){role=v;if(save)try{localStorage.setItem(RKEY,v)}catch(e){}}
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -155,7 +173,7 @@ async function auth(grant,body){
  if(!r.ok){const e=new Error('auth');e.status=r.status;e.code=await code(r);throw e}
  const j=await r.json();keep({m:(j.user&&j.user.email)||'',b:(j.user&&j.user.user_metadata&&j.user.user_metadata.business_name)||'',a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
 }
-function signOut(){keep(null);recovery=null;joining=false;notice='';own=[];ownSvc=[];ownQ=[];snap={};shared=[];teams=[];mode='demo';tab=0;close();paintLogin();$('login').style.display='flex';render()}
+function signOut(){side(false);keep(null);recovery=null;joining=false;notice='';own=[];ownSvc=[];ownQ=[];snap={};shared=[];teams=[];mode='demo';tab=0;close();paintLogin();$('login').style.display='flex';render()}
 async function fresh(){
  if(!session){signOut();throw new Error('session')}
  if(Date.now()>session.x){try{await auth('refresh_token',{refresh_token:session.r})}catch(e){if(e.status)signOut();throw e}}
@@ -223,7 +241,7 @@ async function loadTeam(){
 function invite(t){
  open(`<h2>${T.inv}</h2><p style="margin-top:10px;overflow-wrap:anywhere">${t.business?`<b>${esc(t.business)}</b> (${esc(t.owner_email)})`:`<b>${esc(t.owner_email)}</b>`} ${T.invI}</p><div class="actions"><button class="line" id="i_n">${T.invN}</button><button class="gold" id="i_y">${T.invY}</button></div>`);
  const go=async ok=>{$('i_n').disabled=$('i_y').disabled=true;
-  try{await api('POST','rpc/answer_invite',{p_id:t.id,p_ok:ok});const rest=await loadTeam();close();if(ok&&teams.length){mode='team';filter='all';$('q').value=''}else if(!ok)toast(T.invNo);render();if(rest.length)invite(rest[0])}
+  try{await api('POST','rpc/answer_invite',{p_id:t.id,p_ok:ok});const rest=await loadTeam();close();if(!ok)toast(T.invNo);if(!teams.length&&!rest.length)return noAccess();filter='all';$('q').value='';render();if(rest.length)invite(rest[0])}
   catch(e){close();toast(T.tmBad,5000)}};
  $('i_n').onclick=()=>go(false);$('i_y').onclick=()=>go(true);
 }
@@ -239,11 +257,23 @@ async function teamSheet(){
   add.disabled=true;try{await api('POST','staff',{email});mail.value='';toast(T.tmOk,7000);await list()}catch(e){toast(e.message.includes('23505')?T.tmHave:T.tmBad,5000)}add.disabled=false};
  await list();
 }
-$('team').onclick=()=>teamSheet();
+// ---- YAN MENÜ ---- (4: Ayarlar, 5-7: henüz hazırlanan bölümler)
+const SIDE=[['menu',5],['stock',6],['news',7],['users',0],['set',4]];
+function side(on){$('side').style.display=on?'block':'none';$('burger').setAttribute('aria-expanded',on);if(!on)return;
+ $('side_l').innerHTML=(mode==='team'?`<button data-s="1" class="${tab===1?'on':''}">${T.title}</button>`:'')+SIDE.map(([k,n])=>`<button data-s="${n||'users'}" class="${n&&n===tab?'on':''}">${T['s_'+k]}${n>4?`<small>${T.wip}</small>`:''}</button>`).join('');
+ $('side_w').textContent=session?session.m:T.demo;$('side_x').focus()}
+$('burger').onclick=()=>side(true);$('side_x').onclick=()=>side(false);
+$('side').onclick=e=>{if(e.target===$('side'))return side(false);const b=e.target.closest('[data-s]');if(!b)return;side(false);
+ if(b.dataset.s==='users')return mode==='demo'?toast(T.uDemo):mode==='team'?staffUsers():teamSheet();
+ tab=Number(b.dataset.s);$('q').value='';render();document.querySelector('main').scrollTop=0};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')side(false)});
+function staffUsers(){const p=(m,k,x)=>`<div class="item"><span class="grow"><b style="overflow-wrap:anywhere">${esc(m)}</b><small>${k}${x}</small></span></div>`;
+ open(`<h2>${T.tm}</h2>${teams.map(t=>p(t.owner_email,T.rl.admin,t.business?' · '+esc(t.business):'')).join('')}${p(session.m,T.rl.staff,' · '+T.uMe)}<p class="note">${T.uStaff}</p><div class="actions"><button class="line" id="x">${T.close}</button></div>`);$('x').onclick=close}
 // Personel uygulamaya geri dönünce liste tazelensin; yetkisi kaldırıldıysa kayıtlar ekrandan silinsin.
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||!session||mode!=='team')return;
- try{await loadTeam()}catch(e){return}
- if(mode!=='team')return;if(!teams.length){mode='own';tab=0;close()}render()});
+ let w;try{w=await loadTeam()}catch(e){return}
+ if(mode!=='team')return;if(!teams.length&&!w.length)return noAccess();render();if(!teams.length&&$('sheet').style.display!=='flex')invite(w[0])});
+function noAccess(){signOut();notice='sNo';paintLogin()}
 let chain=Promise.resolve();
 function persist(msg){
  render();
@@ -251,14 +281,21 @@ function persist(msg){
  toast(T.saving);
  chain=chain.then(async()=>{try{await sync();toast(msg)}catch(e){if(!session)return;try{await load()}catch(_){}toast(T.fail+' ('+e.message+')',12000);render()}});
 }
-async function enter(){
- const [,,wait]=await Promise.all([load(),profile().catch(()=>{}),loadTeam().catch(()=>[])]);if(!session)return;mode=teams.length?'team':'own';tab=0;filter=qf='all';$('login').style.display='none';render();if(wait.length)invite(wait[0]);
+// auto: giriş türü seçilmeden gelindiyse (eski oturum, şifre yenileme) türü hesaba göre belirler.
+async function enter(auto){
+ const guess=auto||!role,[,,wait]=await Promise.all([load(),profile().catch(()=>{}),loadTeam().catch(e=>{if(!guess&&role==='staff')throw e;return []})]);if(!session)return;
+ const helper=(teams.length||wait.length)&&!own.length&&!ownSvc.length&&!ownQ.length;
+ setRole(guess?(helper?'staff':'admin'):role,true);
+ if(role==='staff'&&!teams.length&&!wait.length)return noAccess();
+ mode=role==='staff'?'team':'own';tab=0;filter=qf='all';$('q').value='';$('login').style.display='none';render();
+ if(role==='staff'){if(wait.length)invite(wait[0])}else if(helper)toast(T.sHint,9000);
 }
 function render(){
- const tm=mode==='team';if(tm)tab=1;$('nav').style.display=tm?'none':'';$('team').style.display=session&&mode==='own'&&tab===0?'':'none';$('team').textContent=T.tm;
- $('out').style.display=session&&(tab===0||tm)?'':'none';document.querySelectorAll('.priv').forEach(a=>a.textContent=T.priv);$('privp').style.display=tab===0?'block':'none';$('del').style.display=session&&mode==='own'&&tab===0?'':'none';$('del').textContent=T.delA;$('bak').style.display=session&&mode==='own'&&tab===0?'':'none';$('bak').textContent=T.bak;$('bizbox').style.display=tab===0?'':'none';$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&(tab===0||tm)?T.who+': '+session.m:'';
- $('cur').style.display=$('cur_l').style.display=tab===0?'':'none';$('cur_l').textContent=T.curL;
- const home=tab===0||tab===3;$('q').style.display=home?'none':'';$('add').style.display=home||tm?'none':'';
+ const tm=mode==='team';if(tm&&tab<4)tab=1;const st=tab===4,extra=tab>3,home=tab===0||tab===3||extra,vis=(id,on,d='')=>$(id).style.display=on?d:'none';
+ vis('mode',!tm);vis('nav',!tm);vis('lang',st);vis('out',st&&session);vis('del',st&&session);vis('privp',st,'block');vis('bak',st&&session&&mode==='own');vis('bizbox',st&&!tm);vis('cur',st&&!tm);vis('cur_l',st&&!tm);vis('q',!home);vis('add',!home&&!tm);
+ $('burger').setAttribute('aria-label',T.sideT);$('side_x').setAttribute('aria-label',T.close);document.querySelectorAll('.priv').forEach(a=>a.textContent=T.priv);$('del').textContent=T.delA;$('bak').textContent=T.bak;$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&st?T.who+': '+session.m:'';$('cur_l').textContent=T.curL;
+ if(extra){const k={4:'set',5:'menu',6:'stock',7:'news'}[tab];$('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T['s_'+k];$('seg').style.display=$('chips').style.display='none';[...$('nav').children].forEach(b=>b.className='');
+  $('note').textContent='';$('list').innerHTML=st?'':`<p style="padding:18px 0 6px;font-weight:600">${T.wipI}</p><p class="note" style="font-size:14px">${T['d_'+k]}</p>`;return}
  if(tab===3){
   $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.rT;$('note').textContent=T.rNote;$('seg').style.display=$('chips').style.display='none';
   [...$('nav').children].forEach((b,i)=>b.className=i===3?'on':'');
@@ -284,7 +321,7 @@ function render(){
   const k=low($('q').value.trim());
   $('list').innerHTML=quotes().filter(x=>(qf==='all'||x.status===qf)&&low(x.cust+' '+x.service).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.cust)}</b><small>${esc(x.service)}</small><small>${new Date(x.date).toLocaleDateString(T.loc)}</small></span><span style="text-align:right"><b>${money(x.price,x.cur)}</b><br><span class="st">${T[x.status]}</span></span></button>`).join('')||`<p class="note">${quotes().length?T.none:T.qEmpty}</p>`;return}
  $('chips').style.display='';
- $('mode').textContent=T[mode]+' ⇄';$('note').textContent=s2?T[mode==='demo'?'svcDemo':'svcOwn']:tm?T.teamNote(teams.map(bizOf).join(', ')):T[mode+'Note'];
+ $('mode').textContent=T[mode]+' ⇄';$('note').textContent=s2?T[mode==='demo'?'svcDemo':'svcOwn']:tm?(teams.length?T.teamNote(teams.map(bizOf).join(', ')):T.sWait):T[mode+'Note'];
  document.querySelector('h1').textContent=s2?T.svcTitle:T.title;$('add').textContent=s2?T.svcAdd:T.add;$('q').placeholder=s2?T.svcSearch:T.search;$('chips').style.display=s2?'none':'';
  [...$('nav').children].forEach((b,i)=>b.className=i===tab?'on':'');
  if(s2){const k=low($('q').value.trim());$('list').innerHTML=svc().filter(x=>low(x.name).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.name)}</b></span><b>${money(x.price,x.cur)}</b></button>`).join('')||`<p class="note">${svc().length?T.none:T.svcEmpty}</p>`;return}
@@ -292,7 +329,7 @@ function render(){
  const q=low($('q').value.trim());
  const rows=data().filter(c=>(filter==='all'||(filter==='follow'?c.rd:c.status===filter))&&low(c.name+' '+c.phone+' '+c.service).includes(q));
  if(filter==='follow')rows.sort((a,b)=>a.rd.localeCompare(b.rd));
- $('list').innerHTML=rows.map(c=>`<button class="item" data-id="${c.id}"><span class="av">${esc(c.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toLocaleUpperCase('tr'))}</span><span class="grow"><b>${esc(c.name)}</b><small>${esc(c.service)}</small>${c.rd?`<small>${due(c.rd)}</small>`:''}</span><span class="st">${T[c.status]}</span></button>`).join('')||`<p class="note">${data().length?T.none:tm?T.teamEmpty:T.empty}</p>`;
+ $('list').innerHTML=rows.map(c=>`<button class="item" data-id="${c.id}"><span class="av">${esc(c.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toLocaleUpperCase('tr'))}</span><span class="grow"><b>${esc(c.name)}</b><small>${esc(c.service)}</small>${c.rd?`<small>${due(c.rd)}</small>`:''}</span><span class="st">${T[c.status]}</span></button>`).join('')||`<p class="note">${data().length?T.none:tm?(teams.length?T.teamEmpty:''):T.empty}</p>`;
 }
 const open=html=>{$('panel').innerHTML=html;$('sheet').style.display='flex'}, close=()=>$('sheet').style.display='none';
 function detail(c){const ro=mode==='team';
@@ -507,15 +544,16 @@ $('biz_s').onclick=async()=>{const n=$('biz').value.trim();$('biz').blur();
  $('biz_s').disabled=false};
 $('seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){sub=b.dataset.v;$('q').value='';render()}};
 $('add').onclick=()=>tab===2?(sub==='s'?svcForm():quoteForm()):form();
-$('mode').onclick=()=>{if(mode==='demo'&&!session){$('login').style.display='flex';return}mode=teams.length?(mode==='team'?'own':'team'):mode==='demo'?'own':'demo';if(mode==='own'&&teams.length)tab=0;filter='all';$('q').value='';render()};
+$('mode').onclick=()=>{if(mode==='demo'&&!session){$('login').style.display='flex';return}mode=mode==='demo'?'own':'demo';filter='all';$('q').value='';render()};
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){if(tab===2)qf=b.dataset.f;else filter=b.dataset.f;render()}};
 $('list').onclick=e=>{const g=e.target.closest('[data-go]');if(g){tab=Number(g.dataset.go);sub='q';qf=filter='all';$('q').value='';return render()}
  const f=e.target.closest('[data-c]');if(f)return detail(data().find(c=>c.id==f.dataset.c));
  const b=e.target.closest('[data-id]');if(!b)return;tab===2?(sub==='s'?svcForm(svc().find(x=>x.id==b.dataset.id)):quoteForm(quotes().find(x=>x.id==b.dataset.id))):detail(data().find(c=>c.id==b.dataset.id))};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('nav').onclick=e=>{const i=[...$('nav').children].indexOf(e.target);if(i>-1&&i<4){tab=i;$('q').value='';render()}else if(i>-1)toast(T.soon)};
-$('l_skip').onclick=()=>{if(recovery){recovery=null;$('l_pass').value=$('l_pass2').value='';if(session)enter().catch(()=>toast(T.lnet));return paintLogin()}if(joining)return setJoin(false);mode='demo';$('login').style.display='none';render()};
-$('l_go').onclick=async()=>{eye(false);if(recovery)return newPassword();if(joining)return signUp();const email=$('l_mail').value.trim(),password=$('l_pass').value;
+$('l_role').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;setRole(b.dataset.r,b.dataset.r!=='client'&&!session);notice='';paintLogin()};
+$('l_skip').onclick=()=>{if(recovery){recovery=null;$('l_pass').value=$('l_pass2').value='';if(session)enter(true).catch(()=>toast(T.lnet));return paintLogin()}if(joining)return setJoin(false);mode='demo';$('login').style.display='none';render()};
+$('l_go').onclick=async()=>{eye(false);if(recovery)return newPassword();if(joining)return signUp();if(!role)setRole('admin');const email=$('l_mail').value.trim(),password=$('l_pass').value;
  if(!email||!password)return toast(T.lbad);
  $('l_go').disabled=true;
  try{await auth('password',{email,password});$('l_pass').value='';notice='';await enter()}catch(e){if(e.code==='email_not_confirmed')await resend(email);else toast(e.status===400?T.lcbad:e.status===429?T.fLimit:T.lnet,e.status===429?6000:2500)}
@@ -533,7 +571,7 @@ async function signUp(){const email=$('l_mail').value.trim(),password=$('l_pass'
  $('l_go').disabled=true;
  try{const r=await send('signup',{email,password});
   if(r.ok){const j=await r.json();setJoin(false);
-   if(j.access_token){await auth('password',{email,password});await enter()}else{notice='jSent';paintLogin();$('login').scrollTop=0}
+   if(j.access_token){if(!role)setRole('admin');await auth('password',{email,password});await enter()}else{notice='jSent';paintLogin();$('login').scrollTop=0}
   }else{const c=await code(r);toast(c==='signup_disabled'||c==='email_provider_disabled'?T.jOff:c==='user_already_exists'||c==='email_exists'?T.jHave:c==='weak_password'?T.nWeak:c==='email_address_invalid'||c==='validation_failed'?T.jMail:c==='email_address_not_authorized'?T.fNoAuth:r.status===429?T.fLimit:T.jFail,7000)}
  }catch(e){toast(T.lnet)}
  $('l_go').disabled=false}
@@ -555,7 +593,7 @@ async function newPassword(){const p=$('l_pass').value;
   if(r.ok){
    try{await fetch(SB+'/auth/v1/logout?scope=others',{method:'POST',headers:H})}catch(e){}
    keep(recovery);recovery=null;$('l_pass').value=$('l_pass2').value='';paintLogin();toast(T.nDone,9000);
-   try{await enter()}catch(e){}
+   try{await enter(true)}catch(e){}
   }else{const c=await code(r);if(r.status===401||r.status===403){recovery=null;paintLogin();toast(T.fOld,9000)}else toast(c==='same_password'?T.nSame:c==='weak_password'?T.nWeak:T.nFail,5000)}
  }catch(e){toast(T.lnet)}
  $('l_go').disabled=false}
@@ -563,9 +601,10 @@ async function newPassword(){const p=$('l_pass').value;
 function eye(on){['l_pass','l_pass2'].forEach(i=>$(i).type=on?'text':'password');const b=$('l_eye');b.textContent=on?T.eyeOff:T.eye;b.setAttribute('aria-label',T.eyeL);b.setAttribute('aria-pressed',on)}
 $('l_eye').onclick=()=>eye($('l_pass').type==='password');
 function paintLogin(){eye(false);const n=!!recovery,j=joining&&!n,show=(id,on,d='')=>$(id).style.display=on?d:'none';
- show('l_mail',!n);show('l_forgot',!n&&!j);show('l_join',!n&&!j);show('l_pass2',n||j);show('l_okbox',j,'flex');
+ const c=role==='client'&&!n&&!j;$('l_role').setAttribute('aria-label',T.rlL);document.querySelectorAll('#l_role button').forEach(b=>{b.textContent=T.rl[b.dataset.r];b.setAttribute('aria-pressed',b.dataset.r===(role||'admin'))});
+ show('l_role',!n&&!j);show('l_pbox',!c);show('l_go',!c);show('l_mail',!n&&!c);show('l_forgot',!n&&!j&&!c);show('l_join',!n&&!j&&!c);show('l_pass2',n||j);show('l_okbox',j,'flex');
  $('l_pass').autocomplete=n||j?'new-password':'current-password';$('l_forgot').textContent=T.forgot;$('l_join').textContent=T.join;$('l_oktext').innerHTML=T.jOk;
- $('l_pass2').placeholder=j?T.jPass2:T.nPass2;$('l_title').textContent=n?T.n1:j?T.j1:T.l1;$('l_info').textContent=n?T.n1i:j?T.j1i:notice?T[notice]:T.l1i;$('l_info').style.cssText=notice&&!n&&!j?'font-size:15px;border:1px solid var(--gold);border-radius:10px;padding:12px':'font-size:13px';
+ $('l_pass2').placeholder=j?T.jPass2:T.nPass2;$('l_title').textContent=n?T.n1:j?T.j1:T.l1;$('l_info').textContent=n?T.n1i:j?T.j1i:c?T.cI:notice?T[notice]:role==='staff'?T.sI:T.l1i;$('l_info').style.cssText=(notice||c)&&!n&&!j?'font-size:15px;border:1px solid var(--gold);border-radius:10px;padding:12px':'font-size:13px';
  $('l_mail').placeholder=T.mail;$('l_pass').placeholder=n?T.nPass:T.pass;$('l_go').textContent=n?T.nGo:j?T.jGo:T.lgo;$('l_skip').textContent=n?T.cancel:j?T.jBack:T.lskip;$('out').textContent=T.logout}
 function applyLang(){document.documentElement.lang=T===TEXT.en?'en':'tr';$('q').placeholder=T.search;$('nav').innerHTML=T.nav.map(n=>`<button>${n}</button>`).join('');document.querySelectorAll('[data-lang]').forEach(x=>x.textContent=T===TEXT.en?'Türkçe':'English');paintLogin();render()}
 document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{T=T===TEXT.en?TEXT.tr:TEXT.en;try{localStorage.setItem('arvion_lang',T===TEXT.en?'en':'tr')}catch(e){}applyLang()});
