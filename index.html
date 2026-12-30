@@ -28,6 +28,7 @@ header{background:var(--navy);color:#f7f4ee;padding:14px 18px 18px;border-bottom
 h1{font:600 30px 'Cormorant Garamond',Georgia,serif;margin-top:12px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:40px}
+#l_eye{color:var(--ink)!important}
 .gold{background:var(--gold);color:#101d33;border-radius:10px;padding:8px 14px;font-weight:700}
 .line{border:1px solid var(--line);border-radius:10px;padding:8px 14px}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
@@ -73,8 +74,8 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
  <div class="row" style="margin-top:auto"><div class="brand">ARVION</div><button class="line" data-lang></button></div><h2 id="l_title"></h2>
  <p id="l_info" style="font-size:13px"></p>
  <input id="l_mail" type="email" autocomplete="username" autocapitalize="off" style="color:var(--ink)">
- <input id="l_pass" type="password" autocomplete="current-password" style="color:var(--ink)">
- <input id="l_pass2" type="password" autocomplete="new-password" style="color:var(--ink);display:none">
+ <div style="position:relative;flex:none"><input id="l_pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:var(--ink);padding-right:88px"><button id="l_eye" type="button" aria-pressed="false" style="position:absolute;right:0;top:0;bottom:0;padding:0 14px;color:#101d33;font-size:14px;font-weight:700"></button></div>
+ <input id="l_pass2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:var(--ink);display:none">
  <label id="l_okbox" style="display:none;align-items:center;gap:12px;margin:0;color:#f7f4ee;font-size:14px"><input id="l_ok" type="checkbox" style="flex:none;width:24px;height:24px;padding:0;accent-color:#c9ae7c"><span id="l_oktext"></span></label>
  <button class="gold" id="l_go"></button><button id="l_join" style="border:1px solid var(--gold);border-radius:10px;padding:8px 14px"></button><button id="l_forgot"></button><button id="l_skip"></button><a class="priv" href="privacy.html" style="margin-bottom:auto;color:#d8d3c8;text-align:center;padding:10px;font-size:14px"></a>
 </div>
@@ -104,6 +105,7 @@ Object.assign(TEXT.tr,{join:'Yeni hesap oluştur',j1:'Hesap oluşturun',j1i:'Şi
 Object.assign(TEXT.en,{join:'Create an account',j1:'Create your account',j1i:'Use a password of at least 8 characters. This is a test version, so do not enter real customer data.',jPass2:'Password (again)',jOk:'I have read the <a href="privacy.html" style="color:#c9ae7c">Privacy Notice</a> and I am over 18.',jGo:'Create account',jBack:'Back to sign in',jMail:'Enter a valid email address',jNeed:'Tick the box to continue',jSent:'Check your email. Open the confirmation link, then sign in here. If it has not arrived, check your spam folder. If you already have an account with this address, just sign in.',jOff:'New sign-ups are closed at the moment.',jHave:'An account with this email already exists. Sign in or use “Forgot password”.',jFail:'Could not create the account. Try again later.',jDone:'Your email is confirmed. You can sign in now.',jWait:'Confirm your email first. We have sent you a new link.',jWait2:'Confirm your email first. Check your inbox and spam folder.'});
 Object.assign(TEXT.tr,{cal:'Takvime ekle',calI:'Takviminiz seçtiğiniz saatte bildirim verir.',calH:'Hatırlatma saati',calN:'Takip tarihi sonradan değişirse takvimdeki kayıt kendiliğinden değişmez.',calPast:'Bu tarih ve saat geçmiş. Daha ileri bir saat seçin veya takip tarihini değiştirin.',calAlt:'Açılmadıysa: dosya olarak paylaş',calGo:'Takvimi aç',calBack:'Ekledikten sonra ARVION uygulamasına dönebilirsiniz.',calBad:'Takvim dosyası açılamadı. Tekrar deneyin.',calS:n=>n+' – takip'});
 Object.assign(TEXT.en,{cal:'Add to calendar',calI:'Your calendar will notify you at the time you choose.',calH:'Reminder time',calN:'If you change the follow-up date later, the calendar entry does not change by itself.',calPast:'This date and time has passed. Choose a later time or change the follow-up date.',calAlt:'Did not open? Share as a file',calGo:'Open calendar',calBack:'After adding it, you can go back to the ARVION app.',calBad:'Could not open the calendar file. Try again.',calS:n=>n+' – follow-up'});
+Object.assign(TEXT.tr,{eye:'Göster',eyeOff:'Gizle',eyeL:'Şifreyi göster'});Object.assign(TEXT.en,{eye:'Show',eyeOff:'Hide',eyeL:'Show password'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -475,7 +477,7 @@ $('list').onclick=e=>{const g=e.target.closest('[data-go]');if(g){tab=Number(g.d
 $('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
 $('nav').onclick=e=>{const i=[...$('nav').children].indexOf(e.target);if(i>-1&&i<4){tab=i;$('q').value='';render()}else if(i>-1)toast(T.soon)};
 $('l_skip').onclick=()=>{if(recovery){recovery=null;$('l_pass').value=$('l_pass2').value='';if(session)enter().catch(()=>toast(T.lnet));return paintLogin()}if(joining)return setJoin(false);mode='demo';$('login').style.display='none';render()};
-$('l_go').onclick=async()=>{if(recovery)return newPassword();if(joining)return signUp();const email=$('l_mail').value.trim(),password=$('l_pass').value;
+$('l_go').onclick=async()=>{eye(false);if(recovery)return newPassword();if(joining)return signUp();const email=$('l_mail').value.trim(),password=$('l_pass').value;
  if(!email||!password)return toast(T.lbad);
  $('l_go').disabled=true;
  try{await auth('password',{email,password});$('l_pass').value='';notice='';await enter()}catch(e){if(e.code==='email_not_confirmed')await resend(email);else toast(e.status===400?T.lcbad:e.status===429?T.fLimit:T.lnet,e.status===429?6000:2500)}
@@ -519,7 +521,10 @@ async function newPassword(){const p=$('l_pass').value;
   }else{const c=await code(r);if(r.status===401||r.status===403){recovery=null;paintLogin();toast(T.fOld,9000)}else toast(c==='same_password'?T.nSame:c==='weak_password'?T.nWeak:T.nFail,5000)}
  }catch(e){toast(T.lnet)}
  $('l_go').disabled=false}
-function paintLogin(){const n=!!recovery,j=joining&&!n,show=(id,on,d='')=>$(id).style.display=on?d:'none';
+// Şifreyi göster/gizle: iki şifre kutusunu birlikte değiştirir; ekran her değiştiğinde ve girişte yeniden gizlenir.
+function eye(on){['l_pass','l_pass2'].forEach(i=>$(i).type=on?'text':'password');const b=$('l_eye');b.textContent=on?T.eyeOff:T.eye;b.setAttribute('aria-label',T.eyeL);b.setAttribute('aria-pressed',on)}
+$('l_eye').onclick=()=>eye($('l_pass').type==='password');
+function paintLogin(){eye(false);const n=!!recovery,j=joining&&!n,show=(id,on,d='')=>$(id).style.display=on?d:'none';
  show('l_mail',!n);show('l_forgot',!n&&!j);show('l_join',!n&&!j);show('l_pass2',n||j);show('l_okbox',j,'flex');
  $('l_pass').autocomplete=n||j?'new-password':'current-password';$('l_forgot').textContent=T.forgot;$('l_join').textContent=T.join;$('l_oktext').innerHTML=T.jOk;
  $('l_pass2').placeholder=j?T.jPass2:T.nPass2;$('l_title').textContent=n?T.n1:j?T.j1:T.l1;$('l_info').textContent=n?T.n1i:j?T.j1i:notice?T[notice]:T.l1i;$('l_info').style.cssText=notice&&!n&&!j?'font-size:15px;border:1px solid var(--gold);border-radius:10px;padding:12px':'font-size:13px';
