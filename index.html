@@ -102,6 +102,8 @@ Object.assign(TEXT.tr,{priv:'Gizlilik ve Aydınlatma Metni',delA:'Hesabımı sil
 Object.assign(TEXT.en,{priv:'Privacy Notice',delA:'Delete my account',delI:'Your account and all the records above will be permanently deleted. This cannot be undone.',delN:(c,s,q)=>`${c} customers, ${s} services, ${q} quotes`,delB:'Get my backup first',delW:'DELETE',delL:'Type DELETE to confirm',delGo:'Delete permanently',delP:'Deleting…',delOk:'Your account and records were deleted.',delBad:'Could not confirm the deletion. Check your connection and try signing in again.'});
 Object.assign(TEXT.tr,{join:'Yeni hesap oluştur',j1:'Hesap oluşturun',j1i:'Şifreniz en az 8 karakter olsun. Bu bir deneme sürümüdür, gerçek müşteri bilgisi girmeyin.',jPass2:'Şifre (tekrar)',jOk:'<a href="privacy.html" style="color:#c9ae7c">Gizlilik ve Aydınlatma Metni</a>’ni okudum ve 18 yaşından büyüğüm.',jGo:'Hesap oluştur',jBack:'Giriş ekranına dön',jMail:'Geçerli bir e-posta adresi yazın',jNeed:'Devam etmek için kutuyu işaretleyin',jSent:'E-postanızı kontrol edin. Doğrulama bağlantısına bastıktan sonra buradan giriş yapın. E-posta gelmediyse spam klasörüne bakın. Bu adresle zaten hesabınız varsa doğrudan giriş yapın.',jOff:'Yeni kayıtlar şu an kapalı.',jHave:'Bu e-postayla zaten bir hesap var. Giriş yapın veya “Şifremi unuttum”a basın.',jFail:'Hesap oluşturulamadı. Daha sonra tekrar deneyin.',jDone:'E-postanız doğrulandı. Şimdi giriş yapabilirsiniz.',jWait:'Önce e-postanızı doğrulayın. Size yeni bir bağlantı gönderdik.',jWait2:'Önce e-postanızı doğrulayın. Gelen kutunuza ve spam klasörüne bakın.'});
 Object.assign(TEXT.en,{join:'Create an account',j1:'Create your account',j1i:'Use a password of at least 8 characters. This is a test version, so do not enter real customer data.',jPass2:'Password (again)',jOk:'I have read the <a href="privacy.html" style="color:#c9ae7c">Privacy Notice</a> and I am over 18.',jGo:'Create account',jBack:'Back to sign in',jMail:'Enter a valid email address',jNeed:'Tick the box to continue',jSent:'Check your email. Open the confirmation link, then sign in here. If it has not arrived, check your spam folder. If you already have an account with this address, just sign in.',jOff:'New sign-ups are closed at the moment.',jHave:'An account with this email already exists. Sign in or use “Forgot password”.',jFail:'Could not create the account. Try again later.',jDone:'Your email is confirmed. You can sign in now.',jWait:'Confirm your email first. We have sent you a new link.',jWait2:'Confirm your email first. Check your inbox and spam folder.'});
+Object.assign(TEXT.tr,{cal:'Takvime ekle',calI:'Takviminiz seçtiğiniz saatte bildirim verir.',calH:'Hatırlatma saati',calN:'Takip tarihi sonradan değişirse takvimdeki kayıt kendiliğinden değişmez.',calPast:'Bu tarih ve saat geçmiş. Daha ileri bir saat seçin veya takip tarihini değiştirin.',calAlt:'Açılmadıysa: dosya olarak paylaş',calGo:'Takvimi aç',calBack:'Ekledikten sonra ARVION uygulamasına dönebilirsiniz.',calBad:'Takvim dosyası açılamadı. Tekrar deneyin.',calS:n=>n+' – takip'});
+Object.assign(TEXT.en,{cal:'Add to calendar',calI:'Your calendar will notify you at the time you choose.',calH:'Reminder time',calN:'If you change the follow-up date later, the calendar entry does not change by itself.',calPast:'This date and time has passed. Choose a later time or change the follow-up date.',calAlt:'Did not open? Share as a file',calGo:'Open calendar',calBack:'After adding it, you can go back to the ARVION app.',calBad:'Could not open the calendar file. Try again.',calS:n=>n+' – follow-up'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -256,11 +258,52 @@ function render(){
 const open=html=>{$('panel').innerHTML=html;$('sheet').style.display='flex'}, close=()=>$('sheet').style.display='none';
 function detail(c){
  open(`<h2>${esc(c.name)}</h2><span class="st">${T[c.status]}</span>${['phone','service','memo'].map(k=>`<label>${T[k]}</label><div>${esc(c[k])||'-'}</div>`).join('')}
- ${c.rd?`<label>${due(c.rd)}</label><div>${esc(c.rn)||'-'}</div><button class="line" id="f">${T.fdone}</button>`:''}
+ ${c.rd?`<label>${due(c.rd)}</label><div>${esc(c.rn)||'-'}</div><div class="actions" style="margin-top:10px"><button class="line" id="f">${T.fdone}</button><button class="line" id="k">${T.cal}</button></div>`:''}
  <div class="actions"><button class="gold" id="e">${T.edit}</button><button class="line" id="d">${T.del}</button><button class="line" id="x">${T.close}</button></div>`);
- $('e').onclick=()=>form(c);if(c.rd)$('f').onclick=()=>{c.rd=c.rn='';close();persist(T.fdoneMsg)};$('x').onclick=close;
+ $('e').onclick=()=>form(c);if(c.rd){$('f').onclick=()=>{c.rd=c.rn='';close();persist(T.fdoneMsg)};$('k').onclick=()=>calSheet(c)}$('x').onclick=close;
  let armed=false;$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}data().splice(data().indexOf(c),1);close();persist(T.deleted)};
 }
+// ---- TAKVİM HATIRLATMASI: takvim dosyası telefonda oluşturulur, hiçbir sunucuya gönderilmez. ----
+// iPhone takvimi yalnızca Safari'den açtığı için ana ekran uygulaması bilgiyi Safari'ye "#cal=" ile aktarır; # sonrası internete gitmez.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SAFARI=IOS&&!navigator.standalone&&!/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|GSA\/|DuckDuckGo/.test(navigator.userAgent);
+function ics(v){
+ const tx=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[;,]/g,'\\$&'),pad=n=>String(n).padStart(2,'0');
+ const stamp=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+ const a=new Date(v.d+'T'+v.h),b=new Date(a.getTime()+15*60000),enc=new TextEncoder();
+ const fold=l=>{let out='',n=0;for(const ch of l){const k=enc.encode(ch).length;if(n+k>73){out+='\r\n ';n=1}out+=ch;n+=k}return out};
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ARVION//Follow-up//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+tx(v.i)+'-'+stamp(a)+'@arvion','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),
+  'DTSTART:'+stamp(a),'DTEND:'+stamp(b),'SUMMARY:'+tx(v.s),'DESCRIPTION:'+tx(v.n),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:'+tx(v.s),'END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
+}
+const icsFile=v=>new File([ics(v)],'ARVION-'+v.d+'.ics',{type:'text/calendar'});
+function saveFile(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function openIcs(v){const u=URL.createObjectURL(new Blob([ics(v)],{type:'text/calendar;charset=utf-8'}));location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function calSheet(c){
+ open(`<h2>${T.cal}</h2><p style="margin-top:8px;font-weight:600">${esc(c.name)}</p><p>${new Date(c.rd+'T12:00').toLocaleDateString(T.loc,{day:'numeric',month:'long',year:'numeric',weekday:'long'})}</p>${c.rn?`<small>${esc(c.rn)}</small>`:''}<label for="k_h">${T.calH}</label><input id="k_h" type="time" style="min-height:46px" value="09:00"><p class="note">${T.calI} ${T.calN}</p>${IOS&&!SAFARI?`<button id="k_a" style="width:100%;text-decoration:underline;font-size:14px">${T.calAlt}</button>`:''}<div class="actions"><button class="line" id="x">${T.close}</button><button class="gold" id="k_g">${T.cal}</button></div>`);
+ const val=()=>{const h=$('k_h').value||'09:00';if(new Date(c.rd+'T'+h)<=new Date()){toast(T.calPast,6000);return null}return{i:c.id,s:T.calS(c.name),n:c.rn||'',d:c.rd,h}};
+ $('x').onclick=close;
+ $('k_g').onclick=()=>{const v=val();if(!v)return;
+  if(SAFARI)return openIcs(v);
+  if(!IOS)return saveFile(icsFile(v));
+  location.href='x-safari-'+location.origin+location.pathname+'#cal='+encodeURIComponent(JSON.stringify({...v,l:T===TEXT.en?'en':'tr'}))};
+ if($('k_a'))$('k_a').onclick=async()=>{const v=val();if(!v)return;const f=icsFile(v);
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast(T.calBad,5000)}}else saveFile(f)};
+}
+// Safari'de açılan küçük köprü sayfası: yalnızca "Takvimi aç" düğmesini gösterir.
+function readCal(){
+ if(!location.hash.startsWith('#cal='))return;
+ let v;try{v=JSON.parse(decodeURIComponent(location.hash.slice(5)))}catch(e){}
+ history.replaceState(null,'',location.pathname);
+ if(!v||!/^\d{4}-\d\d-\d\d$/.test(v.d)||!/^\d\d:\d\d$/.test(v.h)||isNaN(new Date(v.d+'T'+v.h)))return;
+ v={i:String(v.i||'').slice(0,60),s:String(v.s||'').slice(0,200),n:String(v.n||'').slice(0,1000),d:v.d,h:v.h,l:v.l};
+ const L=v.l==='en'?TEXT.en:TEXT.tr,old=$('bridge');if(old)old.remove();
+ const b=document.createElement('div');b.id='bridge';
+ b.style.cssText='position:fixed;inset:0;z-index:20;background:var(--navy);color:#f7f4ee;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;text-align:center;overflow-y:auto';
+ b.innerHTML=`<div class="brand">ARVION</div><p style="font-size:19px;font-weight:700">${esc(v.s)}</p><p>${new Date(v.d+'T'+v.h).toLocaleString(L.loc,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><button class="gold" style="min-height:52px">${L.calGo}</button><p style="font-size:14px;opacity:.8">${L.calBack}</p>`;
+ b.querySelector('button').onclick=()=>IOS?openIcs(v):saveFile(icsFile(v));
+ document.body.append(b);
+}
+readCal();window.addEventListener('hashchange',readCal);
 function form(c){
  const v=c||{status:'lead'};
  open(`<h2>${c?T.edit:T.add.slice(2)}</h2>${['name','phone','service'].map(k=>`<label for="f_${k}">${T[k]}</label><input id="f_${k}" type="${k==='phone'?'tel':'text'}" value="${esc(v[k])}">`).join('')}
