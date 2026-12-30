@@ -66,7 +66,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
  <div class="row"><h1></h1><button class="gold" id="add"></button></div>
 </header>
 <div class="tools"><label for="cur" id="cur_l" style="margin:0 0 4px"></label><select id="cur"><option value="TRY">₺ TRY</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select><input id="q" type="search"><div class="chips" id="seg"></div><div class="chips" id="chips"></div></div>
-<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="bak" style="width:100%;margin:4px 0 6px"></button><button class="line" id="out" style="margin-top:4px;width:100%"></button><button id="del" style="width:100%;margin-top:18px;font-size:14px;color:#b3403a;text-decoration:underline"></button><a class="priv" id="privp" href="privacy.html" style="display:block;color:var(--ink);text-align:center;padding:12px;font-size:14px"></a></main>
+<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="team" style="width:100%;margin:4px 0"></button><button class="line" id="bak" style="width:100%;margin:4px 0 6px"></button><button class="line" id="out" style="margin-top:4px;width:100%"></button><button id="del" style="width:100%;margin-top:18px;font-size:14px;color:#b3403a;text-decoration:underline"></button><a class="priv" id="privp" href="privacy.html" style="display:block;color:var(--ink);text-align:center;padding:12px;font-size:14px"></a></main>
 <nav id="nav"></nav>
 </div>
 <div id="sheet"><div id="panel"></div></div>
@@ -106,6 +106,8 @@ Object.assign(TEXT.en,{join:'Create an account',j1:'Create your account',j1i:'Us
 Object.assign(TEXT.tr,{cal:'Takvime ekle',calI:'Takviminiz seçtiğiniz saatte bildirim verir.',calH:'Hatırlatma saati',calN:'Takip tarihi sonradan değişirse takvimdeki kayıt kendiliğinden değişmez.',calPast:'Bu tarih ve saat geçmiş. Daha ileri bir saat seçin veya takip tarihini değiştirin.',calAlt:'Açılmadıysa: dosya olarak paylaş',calGo:'Takvimi aç',calBack:'Ekledikten sonra ARVION uygulamasına dönebilirsiniz.',calBad:'Takvim dosyası açılamadı. Tekrar deneyin.',calS:n=>n+' – takip'});
 Object.assign(TEXT.en,{cal:'Add to calendar',calI:'Your calendar will notify you at the time you choose.',calH:'Reminder time',calN:'If you change the follow-up date later, the calendar entry does not change by itself.',calPast:'This date and time has passed. Choose a later time or change the follow-up date.',calAlt:'Did not open? Share as a file',calGo:'Open calendar',calBack:'After adding it, you can go back to the ARVION app.',calBad:'Could not open the calendar file. Try again.',calS:n=>n+' – follow-up'});
 Object.assign(TEXT.tr,{eye:'Göster',eyeOff:'Gizle',eyeL:'Şifreyi göster'});Object.assign(TEXT.en,{eye:'Show',eyeOff:'Hide',eyeL:'Show password'});
+Object.assign(TEXT.tr,{team:'İşletme',teamNote:b=>b+' müşterileri. Yalnızca görüntüleyebilirsiniz.',teamEmpty:'İşletme henüz müşteri eklememiş.',tm:'Personel',tmI:'Personel, müşterilerinizi ve detaylarını yalnızca görür. Teklifleri, fiyatları ve geliri göremez.',tmMail:'Personelin e-postası',tmAdd:'Personel ekle',tmOk:'Eklendi. Bu e-postayla ARVION’a girince daveti görecek.',tmWait:'Davet bekliyor',tmOn:'Erişimi var',tmDel:'Çıkar',tmSure:'Onayla',tmGone:'Personel çıkarıldı',tmNone:'Henüz personel yok.',tmHave:'Bu e-posta zaten ekli',tmSelf:'Kendi e-postanızı ekleyemezsiniz',tmBad:'İşlem yapılamadı. İnternetinizi kontrol edip tekrar deneyin.',inv:'Personel daveti',invI:'sizi personel olarak ekledi. Kabul ederseniz bu işletmenin müşterilerini görebilirsiniz. Tanımıyorsanız reddedin.',invY:'Kabul et',invN:'Reddet',invNo:'Davet reddedildi'});
+Object.assign(TEXT.en,{team:'Business',teamNote:b=>'Customers of '+b+'. View only.',teamEmpty:'The business has not added any customers yet.',tm:'Staff',tmI:'Staff can only view your customers and their details. They cannot see quotes, prices or income.',tmMail:'Staff member’s email',tmAdd:'Add staff',tmOk:'Added. They will see the invitation when they sign in to ARVION with this email.',tmWait:'Invitation pending',tmOn:'Has access',tmDel:'Remove',tmSure:'Confirm',tmGone:'Staff member removed',tmNone:'No staff yet.',tmHave:'This email is already added',tmSelf:'You cannot add your own email',tmBad:'That did not work. Check your connection and try again.',inv:'Staff invitation',invI:'added you as staff. If you accept, you can view this business’s customers. Decline if you do not know them.',invY:'Accept',invN:'Decline',invNo:'Invitation declined'});
 let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
 const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
 const demo=[
@@ -139,7 +141,7 @@ const money=(n,c=cur)=>new Intl.NumberFormat(T.loc,{style:'currency',currency:c,
 const total=(a,c)=>a.filter(x=>x.cur===c).reduce((s,x)=>s+x.price,0);
 const used=a=>Object.keys(CURS).filter(c=>a.some(x=>x.cur===c));
 const totals=(a,sep)=>used(a).map(c=>money(total(a,c),c)).join(sep)||money(0);
-const $=id=>document.getElementById(id), data=()=>mode==='demo'?demo:own;
+const $=id=>document.getElementById(id), data=()=>mode==='demo'?demo:mode==='team'?shared:own;
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const low=s=>String(s).toLocaleLowerCase(T.loc);
 let timer;function toast(m,ms=2500){$('toast').textContent=m;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',ms)}
@@ -153,7 +155,7 @@ async function auth(grant,body){
  if(!r.ok){const e=new Error('auth');e.status=r.status;e.code=await code(r);throw e}
  const j=await r.json();keep({m:(j.user&&j.user.email)||'',b:(j.user&&j.user.user_metadata&&j.user.user_metadata.business_name)||'',a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
 }
-function signOut(){keep(null);recovery=null;joining=false;notice='';own=[];ownSvc=[];ownQ=[];snap={};mode='demo';tab=0;close();paintLogin();$('login').style.display='flex';render()}
+function signOut(){keep(null);recovery=null;joining=false;notice='';own=[];ownSvc=[];ownQ=[];snap={};shared=[];teams=[];mode='demo';tab=0;close();paintLogin();$('login').style.display='flex';render()}
 async function fresh(){
  if(!session){signOut();throw new Error('session')}
  if(Date.now()>session.x){try{await auth('refresh_token',{refresh_token:session.r})}catch(e){if(e.status)signOut();throw e}}
@@ -191,7 +193,9 @@ function readLink(){
 }
 readLink();window.addEventListener('hashchange',()=>{readLink();if(recovery||notice){joining=false;$('login').style.display='flex';paintLogin()}});
 // Veritabanı bir seferde en çok 1000 satır verir; hepsi gelene kadar devam et.
-async function all(n){const out=[];for(;;){const p=await api('GET',n+'?select=*&order='+TABLES[n].order+',id&limit=1000&offset='+out.length);out.push(...p);if(p.length<1000)return out}}
+// Kendi kayıtları ile personel olarak görülen kayıtlar asla karışmasın diye her istek hesap numarasıyla süzülür.
+const uid=()=>JSON.parse(atob(session.a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;
+async function all(n,who){await fresh();const f='&user_id='+(who||'eq.'+uid()),out=[];for(;;){const p=await api('GET',n+'?select=*'+f+'&order='+TABLES[n].order+',id&limit=1000&offset='+out.length);out.push(...p);if(p.length<1000)return out}}
 async function load(){
  const names=Object.keys(TABLES),res=await Promise.all(names.map(n=>all(n)));
  const rows={};names.forEach((n,i)=>{rows[n]=res[i].map(TABLES[n].in);snap[n]=new Map(rows[n].map(x=>[x.id,JSON.stringify(TABLES[n].out(x))]))});
@@ -208,6 +212,38 @@ async function sync(){
   for(const id of [...old.keys()])if(!ids.has(id)){await api('DELETE',n+'?id=eq.'+id);old.delete(id)}
  }
 }
+// ---- PERSONEL: yetkiyi veritabanı denetler; buradaki ekran yalnızca gösterir. ----
+let shared=[],teams=[];
+const bizOf=t=>t.business||t.owner_email;
+async function loadTeam(){
+ const v=await api('POST','rpc/my_invites',{}),on=v.filter(t=>t.accepted);
+ const rows=on.length?(await all('customers','in.('+on.map(t=>t.owner_id).join(',')+')')).map(TABLES.customers.in):[];
+ teams=on;shared=rows;return v.filter(t=>!t.accepted);
+}
+function invite(t){
+ open(`<h2>${T.inv}</h2><p style="margin-top:10px;overflow-wrap:anywhere">${t.business?`<b>${esc(t.business)}</b> (${esc(t.owner_email)})`:`<b>${esc(t.owner_email)}</b>`} ${T.invI}</p><div class="actions"><button class="line" id="i_n">${T.invN}</button><button class="gold" id="i_y">${T.invY}</button></div>`);
+ const go=async ok=>{$('i_n').disabled=$('i_y').disabled=true;
+  try{await api('POST','rpc/answer_invite',{p_id:t.id,p_ok:ok});const rest=await loadTeam();close();if(ok&&teams.length){mode='team';filter='all';$('q').value=''}else if(!ok)toast(T.invNo);render();if(rest.length)invite(rest[0])}
+  catch(e){close();toast(T.tmBad,5000)}};
+ $('i_n').onclick=()=>go(false);$('i_y').onclick=()=>go(true);
+}
+async function teamSheet(){
+ open(`<h2>${T.tm}</h2><p class="note" style="font-size:14px">${T.tmI}</p><div id="m_l"><p class="note">…</p></div><label for="m_m">${T.tmMail}</label><input id="m_m" type="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="actions"><button class="line" id="x">${T.close}</button><button class="gold" id="m_a">${T.tmAdd}</button></div>`);
+ const box=$('m_l'),mail=$('m_m'),add=$('m_a');$('x').onclick=close;
+ const list=async()=>{let v;try{await fresh();v=await api('GET','staff?select=id,email,user_id&owner_id=eq.'+uid()+'&order=created_at')}catch(e){box.innerHTML=`<p class="note">${T.tmBad}</p>`;return}
+  box.innerHTML=v.map(m=>`<div class="item"><span class="grow"><b style="overflow-wrap:anywhere">${esc(m.email)}</b><small>${m.user_id?T.tmOn:T.tmWait}</small></span><button class="line" data-m="${m.id}">${T.tmDel}</button></div>`).join('')||`<p class="note">${T.tmNone}</p>`};
+ box.onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent=T.tmSure;return}
+  b.disabled=true;try{await api('DELETE','staff?id=eq.'+b.dataset.m);toast(T.tmGone)}catch(x){toast(T.tmBad,5000)}await list()};
+ add.onclick=async()=>{const email=mail.value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email))return toast(T.jMail);if(email===(session.m||'').toLowerCase())return toast(T.tmSelf);
+  add.disabled=true;try{await api('POST','staff',{email});mail.value='';toast(T.tmOk,7000);await list()}catch(e){toast(e.message.includes('23505')?T.tmHave:T.tmBad,5000)}add.disabled=false};
+ await list();
+}
+$('team').onclick=()=>teamSheet();
+// Personel uygulamaya geri dönünce liste tazelensin; yetkisi kaldırıldıysa kayıtlar ekrandan silinsin.
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||!session||mode!=='team')return;
+ try{await loadTeam()}catch(e){return}
+ if(mode!=='team')return;if(!teams.length){mode='own';tab=0;close()}render()});
 let chain=Promise.resolve();
 function persist(msg){
  render();
@@ -216,12 +252,13 @@ function persist(msg){
  chain=chain.then(async()=>{try{await sync();toast(msg)}catch(e){if(!session)return;try{await load()}catch(_){}toast(T.fail+' ('+e.message+')',12000);render()}});
 }
 async function enter(){
- await Promise.all([load(),profile().catch(()=>{})]);if(!session)return;mode='own';tab=0;filter=qf='all';$('login').style.display='none';render();
+ const [,,wait]=await Promise.all([load(),profile().catch(()=>{}),loadTeam().catch(()=>[])]);if(!session)return;mode=teams.length?'team':'own';tab=0;filter=qf='all';$('login').style.display='none';render();if(wait.length)invite(wait[0]);
 }
 function render(){
- $('out').style.display=session&&tab===0?'':'none';document.querySelectorAll('.priv').forEach(a=>a.textContent=T.priv);$('privp').style.display=tab===0?'block':'none';$('del').style.display=session&&mode==='own'&&tab===0?'':'none';$('del').textContent=T.delA;$('bak').style.display=session&&mode==='own'&&tab===0?'':'none';$('bak').textContent=T.bak;$('bizbox').style.display=tab===0?'':'none';$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&tab===0?T.who+': '+session.m:'';
+ const tm=mode==='team';if(tm)tab=1;$('nav').style.display=tm?'none':'';$('team').style.display=session&&mode==='own'&&tab===0?'':'none';$('team').textContent=T.tm;
+ $('out').style.display=session&&(tab===0||tm)?'':'none';document.querySelectorAll('.priv').forEach(a=>a.textContent=T.priv);$('privp').style.display=tab===0?'block':'none';$('del').style.display=session&&mode==='own'&&tab===0?'':'none';$('del').textContent=T.delA;$('bak').style.display=session&&mode==='own'&&tab===0?'':'none';$('bak').textContent=T.bak;$('bizbox').style.display=tab===0?'':'none';$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&(tab===0||tm)?T.who+': '+session.m:'';
  $('cur').style.display=$('cur_l').style.display=tab===0?'':'none';$('cur_l').textContent=T.curL;
- const home=tab===0||tab===3;$('q').style.display=$('add').style.display=home?'none':'';
+ const home=tab===0||tab===3;$('q').style.display=home?'none':'';$('add').style.display=home||tm?'none':'';
  if(tab===3){
   $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.rT;$('note').textContent=T.rNote;$('seg').style.display=$('chips').style.display='none';
   [...$('nav').children].forEach((b,i)=>b.className=i===3?'on':'');
@@ -247,7 +284,7 @@ function render(){
   const k=low($('q').value.trim());
   $('list').innerHTML=quotes().filter(x=>(qf==='all'||x.status===qf)&&low(x.cust+' '+x.service).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.cust)}</b><small>${esc(x.service)}</small><small>${new Date(x.date).toLocaleDateString(T.loc)}</small></span><span style="text-align:right"><b>${money(x.price,x.cur)}</b><br><span class="st">${T[x.status]}</span></span></button>`).join('')||`<p class="note">${quotes().length?T.none:T.qEmpty}</p>`;return}
  $('chips').style.display='';
- $('mode').textContent=T[mode]+' ⇄';$('note').textContent=s2?T[mode==='demo'?'svcDemo':'svcOwn']:T[mode+'Note'];
+ $('mode').textContent=T[mode]+' ⇄';$('note').textContent=s2?T[mode==='demo'?'svcDemo':'svcOwn']:tm?T.teamNote(teams.map(bizOf).join(', ')):T[mode+'Note'];
  document.querySelector('h1').textContent=s2?T.svcTitle:T.title;$('add').textContent=s2?T.svcAdd:T.add;$('q').placeholder=s2?T.svcSearch:T.search;$('chips').style.display=s2?'none':'';
  [...$('nav').children].forEach((b,i)=>b.className=i===tab?'on':'');
  if(s2){const k=low($('q').value.trim());$('list').innerHTML=svc().filter(x=>low(x.name).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.name)}</b></span><b>${money(x.price,x.cur)}</b></button>`).join('')||`<p class="note">${svc().length?T.none:T.svcEmpty}</p>`;return}
@@ -255,14 +292,15 @@ function render(){
  const q=low($('q').value.trim());
  const rows=data().filter(c=>(filter==='all'||(filter==='follow'?c.rd:c.status===filter))&&low(c.name+' '+c.phone+' '+c.service).includes(q));
  if(filter==='follow')rows.sort((a,b)=>a.rd.localeCompare(b.rd));
- $('list').innerHTML=rows.map(c=>`<button class="item" data-id="${c.id}"><span class="av">${esc(c.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toLocaleUpperCase('tr'))}</span><span class="grow"><b>${esc(c.name)}</b><small>${esc(c.service)}</small>${c.rd?`<small>${due(c.rd)}</small>`:''}</span><span class="st">${T[c.status]}</span></button>`).join('')||`<p class="note">${data().length?T.none:T.empty}</p>`;
+ $('list').innerHTML=rows.map(c=>`<button class="item" data-id="${c.id}"><span class="av">${esc(c.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toLocaleUpperCase('tr'))}</span><span class="grow"><b>${esc(c.name)}</b><small>${esc(c.service)}</small>${c.rd?`<small>${due(c.rd)}</small>`:''}</span><span class="st">${T[c.status]}</span></button>`).join('')||`<p class="note">${data().length?T.none:tm?T.teamEmpty:T.empty}</p>`;
 }
 const open=html=>{$('panel').innerHTML=html;$('sheet').style.display='flex'}, close=()=>$('sheet').style.display='none';
-function detail(c){
+function detail(c){const ro=mode==='team';
  open(`<h2>${esc(c.name)}</h2><span class="st">${T[c.status]}</span>${['phone','service','memo'].map(k=>`<label>${T[k]}</label><div>${esc(c[k])||'-'}</div>`).join('')}
- ${c.rd?`<label>${due(c.rd)}</label><div>${esc(c.rn)||'-'}</div><div class="actions" style="margin-top:10px"><button class="line" id="f">${T.fdone}</button><button class="line" id="k">${T.cal}</button></div>`:''}
- <div class="actions"><button class="gold" id="e">${T.edit}</button><button class="line" id="d">${T.del}</button><button class="line" id="x">${T.close}</button></div>`);
- $('e').onclick=()=>form(c);if(c.rd){$('f').onclick=()=>{c.rd=c.rn='';close();persist(T.fdoneMsg)};$('k').onclick=()=>calSheet(c)}$('x').onclick=close;
+ ${c.rd?`<label>${due(c.rd)}</label><div>${esc(c.rn)||'-'}</div><div class="actions" style="margin-top:10px">${ro?'':`<button class="line" id="f">${T.fdone}</button>`}<button class="line" id="k">${T.cal}</button></div>`:''}
+ <div class="actions">${ro?'':`<button class="gold" id="e">${T.edit}</button><button class="line" id="d">${T.del}</button>`}<button class="line" id="x">${T.close}</button></div>`);
+ $('x').onclick=close;if(c.rd)$('k').onclick=()=>calSheet(c);if(ro)return;
+ $('e').onclick=()=>form(c);if(c.rd)$('f').onclick=()=>{c.rd=c.rn='';close();persist(T.fdoneMsg)};
  let armed=false;$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}data().splice(data().indexOf(c),1);close();persist(T.deleted)};
 }
 // ---- TAKVİM HATIRLATMASI: takvim dosyası telefonda oluşturulur, hiçbir sunucuya gönderilmez. ----
@@ -469,7 +507,7 @@ $('biz_s').onclick=async()=>{const n=$('biz').value.trim();$('biz').blur();
  $('biz_s').disabled=false};
 $('seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){sub=b.dataset.v;$('q').value='';render()}};
 $('add').onclick=()=>tab===2?(sub==='s'?svcForm():quoteForm()):form();
-$('mode').onclick=()=>{if(mode==='demo'&&!session){$('login').style.display='flex';return}mode=mode==='demo'?'own':'demo';filter='all';$('q').value='';render()};
+$('mode').onclick=()=>{if(mode==='demo'&&!session){$('login').style.display='flex';return}mode=teams.length?(mode==='team'?'own':'team'):mode==='demo'?'own':'demo';if(mode==='own'&&teams.length)tab=0;filter='all';$('q').value='';render()};
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){if(tab===2)qf=b.dataset.f;else filter=b.dataset.f;render()}};
 $('list').onclick=e=>{const g=e.target.closest('[data-go]');if(g){tab=Number(g.dataset.go);sub='q';qf=filter='all';$('q').value='';return render()}
  const f=e.target.closest('[data-c]');if(f)return detail(data().find(c=>c.id==f.dataset.c));
