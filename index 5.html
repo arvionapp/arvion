@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ARVION</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ARVION">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#101d33">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#101d33;--bg:#f7f4ee;--card:#fffdf9;--ink:#101d33;--muted:#687083;--line:#e4ddcf;--gold:#c9ae7c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--navy)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1526;--card:#15213a;--ink:#f4f0e8;--muted:#9da6ba;--line:#293650;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1526;--card:#15213a;--ink:#f4f0e8;--muted:#9da6ba;--line:#293650;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.45 Manrope,-apple-system,sans-serif;background:var(--navy);color:var(--ink)}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:auto;background:var(--bg)}
+header{background:var(--navy);color:#f7f4ee;padding:14px 18px 18px;border-bottom:1px solid var(--gold)}
+.brand{font:600 24px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;color:var(--gold)}
+.slogan{font-size:12px;opacity:.75}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font:600 30px 'Cormorant Garamond',Georgia,serif;margin-top:12px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:40px}
+#l_eye{color:var(--ink)!important}
+.gold{background:var(--gold);color:#101d33;border-radius:10px;padding:8px 14px;font-weight:700}
+.line{border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tools{padding:12px 16px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+.chips button{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:4px 13px;font-size:13px}
+.chips .on{background:var(--navy);color:#f7f4ee;border-color:var(--gold)}
+main{flex:1;overflow-y:auto;padding:0 16px 16px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700;border:1px solid var(--gold)}
+.grow{flex:1;min-width:0}
+small{display:block;color:var(--muted);font-size:13px}
+.st{font-size:12px;border-bottom:2px solid var(--gold);white-space:nowrap}
+.note{font-size:12px;color:var(--muted);padding:8px 0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--navy);color:#aab2c3}
+nav button{font-size:15px;font-weight:600;padding:16px 2px;min-height:64px}
+nav .on{color:var(--gold);font-weight:700}
+#sheet{position:fixed;inset:0;background:#050a14aa;display:none;align-items:flex-end;justify-content:center;z-index:5}
+#panel{background:var(--bg);width:100%;max-width:480px;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#panel h2{font:600 26px 'Cormorant Garamond',Georgia,serif}
+label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+.actions{display:flex;gap:8px;margin-top:16px}.actions>*{flex:1;text-align:center}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:448px;margin:auto;background:var(--gold);color:#101d33;padding:11px;border-radius:10px;text-align:center;display:none;z-index:9}
+/* Ana ekran simgesinden açılınca: üst başlığı saatten uzaklaştır, alt menüyü aşağı indir */
+:root.app{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 14px))}
+.app header{padding-top:32px}
+.app nav button{padding:12px 2px;min-height:54px}
+#l_role{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none}
+#l_role button{border:1px solid #f7f4ee55;border-radius:10px;min-height:46px;padding:6px 2px;font-size:15px;font-weight:600}
+#l_role [aria-pressed=true]{border:2px solid var(--gold);color:var(--gold);font-weight:700}
+#side{position:fixed;inset:0;background:#050a14aa;display:none;z-index:6}
+#side>div{width:min(290px,82%);height:100%;background:var(--navy);color:#f7f4ee;border-right:1px solid var(--gold);display:flex;flex-direction:column;gap:4px;overflow-y:auto;padding:max(18px,calc(env(safe-area-inset-top,0px) + 12px)) 14px max(18px,env(safe-area-inset-bottom,0px))}
+#side_l button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:13px 14px;border-radius:12px;font-weight:600}
+#side_l small{color:#aab2c3;font-size:12px;font-weight:400}
+#side_l .on{background:var(--gold);color:#101d33}#side_l .on small{color:#101d33}
+#side_w{margin-top:auto;padding:12px 14px 0;font-size:13px;color:#aab2c3;overflow-wrap:anywhere}
+</style>
+<script>if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('app')</script>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="row"><button id="burger" aria-expanded="false" style="flex:none;width:44px;min-height:44px;margin-left:-10px;font-size:24px;line-height:1">☰</button><div class="grow"><div class="brand">ARVION</div><div class="slogan">Your business, simplified.</div></div><button class="line" id="mode"></button></div>
+ <div class="row"><h1></h1><button class="gold" id="add"></button></div>
+</header>
+<div class="tools"><label for="cur" id="cur_l" style="margin:0 0 4px"></label><select id="cur"><option value="TRY">₺ TRY</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option></select><input id="q" type="search"><div class="chips" id="seg"></div><div class="chips" id="chips"></div></div>
+<main><div class="note" id="note"></div><div id="list"></div><div id="bizbox" style="margin-top:12px"><label for="biz" id="biz_l"></label><div class="row" style="margin-top:4px"><input id="biz" maxlength="80" autocomplete="organization"><button class="line" id="biz_s"></button></div></div><div class="note" id="who" style="margin-top:12px"></div><button class="line" id="lang" data-lang style="width:100%;margin:4px 0"></button><button class="line" id="bak" style="width:100%;margin:4px 0 6px"></button><button class="line" id="out" style="margin-top:4px;width:100%"></button><button id="del" style="width:100%;margin-top:18px;font-size:14px;color:#b3403a;text-decoration:underline"></button><a class="priv" id="privp" href="privacy.html" style="display:block;color:var(--ink);text-align:center;padding:12px;font-size:14px"></a></main>
+<nav id="nav"></nav>
+</div>
+<div id="side"><div role="dialog" aria-modal="true"><div class="row" style="margin-bottom:12px"><span class="brand">ARVION</span><button id="side_x" style="width:44px;min-height:44px;font-size:20px">✕</button></div><div id="side_l"></div><div id="side_w"></div></div></div>
+<div id="sheet"><div id="panel"></div></div>
+<div id="login" style="position:fixed;inset:0;z-index:8;background:var(--navy);color:#f7f4ee;display:flex;flex-direction:column;gap:12px;padding:max(28px,calc(env(safe-area-inset-top,0px) + 14px)) 28px max(28px,env(safe-area-inset-bottom,0px));overflow-y:auto">
+ <div class="row" style="margin-top:auto"><div class="brand">ARVION</div><button class="line" data-lang></button></div><h2 id="l_title"></h2>
+ <div id="l_role" role="group"><button type="button" data-r="admin"></button><button type="button" data-r="staff"></button><button type="button" data-r="client"></button></div>
+ <p id="l_info" style="font-size:13px"></p>
+ <input id="l_mail" type="email" autocomplete="username" autocapitalize="off" style="color:var(--ink)">
+ <div id="l_pbox" style="position:relative;flex:none"><input id="l_pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:var(--ink);padding-right:88px"><button id="l_eye" type="button" aria-pressed="false" style="position:absolute;right:0;top:0;bottom:0;padding:0 14px;color:#101d33;font-size:14px;font-weight:700"></button></div>
+ <input id="l_pass2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:var(--ink);display:none">
+ <label id="l_okbox" style="display:none;align-items:center;gap:12px;margin:0;color:#f7f4ee;font-size:14px"><input id="l_ok" type="checkbox" style="flex:none;width:24px;height:24px;padding:0;accent-color:#c9ae7c"><span id="l_oktext"></span></label>
+ <button class="gold" id="l_go"></button><button id="l_join" style="border:1px solid var(--gold);border-radius:10px;padding:8px 14px"></button><button id="l_forgot"></button><button id="l_skip"></button><a class="priv" href="privacy.html" style="margin-bottom:auto;color:#d8d3c8;text-align:center;padding:10px;font-size:14px"></a>
+</div>
+<div id="toast" role="status"></div>
+<script>
+// DİL: İngilizce eklemek için "tr" bloğunun yanına "en" bloğu ekleyin.
+const TEXT={tr:{title:'Müşteriler',add:'+ Yeni müşteri',search:'İsim, telefon veya hizmet ara',all:'Tümü',lead:'Yeni talep',offer:'Teklif verildi',active:'Aktif',done:'Tamamlandı',
+demo:'Örnek veri',own:'Deneme kayıtlarım',demoNote:'Bunlar hayali müşteriler. Değişiklikler sayfa yenilenince sıfırlanır.',ownNote:'Kayıtlar yalnızca bu tarayıcıda, şifresiz tutulur. Gerçek müşteri bilgisi girmeyin.',
+empty:'Henüz kayıt yok. “+ Yeni müşteri” ile ekleyin.',none:'Aramanıza uyan kayıt yok.',name:'Ad soyad / firma',phone:'Telefon',service:'Hizmet',status:'Durum',memo:'Not',
+save:'Kaydet',saved:'Kaydedildi',cancel:'Vazgeç',edit:'Düzenle',del:'Sil',sure:'Silmeyi onayla',deleted:'Silindi',close:'Kapat',need:'Lütfen ad yazın',fail:'Tarayıcı kaydı tutamadı; sayfa kapanınca silinir',
+soon:'Bu bölüm henüz çalışmıyor',svcTitle:'Hizmetler',rT:'Gelir raporu',paidOn:'Ödeme alındığı tarih (alındıysa)',rTotal:'Toplam tahsilat',rMonth:'Bu ay',rWait:'Ödeme bekleyen',rSix:'Son 6 ay',rNote:'Ödemeyi, kabul edilen teklifi açıp tarih girerek kaydedin. Vergi veya muhasebe raporu değildir.',paidBad:'Ödeme için durum “Kabul edildi” olmalı, tarih ileri olamaz',pT:'Panel',pCust:'Müşteri',pActive:'Aktif müşteri',pWait:'Yanıt bekleyen teklif',pSum:'Kabul edilen teklifler',pDue:'Bugün ve geciken takipler',pNone:'Bugün için bekleyen takip yok.',follow:'Takip',rd:'Takip tarihi (isteğe bağlı)',rn:'Takip notu',late:'Gecikti',today:'Bugün',fdone:'Takip yapıldı',fdoneMsg:'Takip kapatıldı',qTitle:'Teklifler',qAdd:'+ Yeni teklif',qEdit:'Teklifi düzenle',qSearch:'Müşteri veya hizmet ara',qEmpty:'Henüz teklif yok. “+ Yeni teklif” ile hazırlayın.',qNote:'Teklifler müşteriye otomatik gönderilmez. Durumu siz güncellersiniz.',customer:'Müşteri',draft:'Taslak',sent:'Gönderildi',yes:'Kabul edildi',no:'Reddedildi',qNeed:'Müşteri, hizmet ve geçerli bir tutar seçin',qFirst:'Önce bir müşteri ve bir hizmet ekleyin',pick:'Seçin',myQ:'Teklifler',myS:'Hizmetlerim',total:'Kabul edilen toplam',svcAdd:'+ Yeni hizmet',svcEdit:'Hizmeti düzenle',svcSearch:'Hizmet ara',svcName:'Hizmet adı',price:'Fiyat (₺)',svcEmpty:'Henüz hizmet yok. “+ Yeni hizmet” ile ekleyin.',svcNeed:'Hizmet adı ve geçerli bir fiyat yazın',svcDemo:'Bunlar örnek fiyatlar. Değişiklikler sayfa yenilenince sıfırlanır.',svcOwn:'Kayıtlar yalnızca bu tarayıcıda, şifresiz tutulur.',nav:['Panel','Müşteriler','Teklifler','Raporlar']}};
+TEXT.en={loc:'en-GB',title:'Customers',add:'+ New customer',search:'Search name, phone or service',all:'All',lead:'New lead',offer:'Quoted',active:'Active',done:'Completed',demo:'Sample data',own:'My test records',demoNote:'These customers are fictional. Changes reset when the page reloads.',ownNote:'Records are stored unencrypted in this browser only. Do not enter real customer data.',empty:'No records yet. Add one with “+ New customer”.',none:'Nothing matches your search.',name:'Full name / company',phone:'Phone',service:'Service',status:'Status',memo:'Note',save:'Save',saved:'Saved',cancel:'Cancel',edit:'Edit',del:'Delete',sure:'Confirm delete',deleted:'Deleted',close:'Close',need:'Please enter a name',fail:'The browser could not store this; it will be lost when closed',soon:'This section does not work yet',
+svcTitle:'Services',rT:'Income report',paidOn:'Payment date (if paid)',rTotal:'Total collected',rMonth:'This month',rWait:'Awaiting payment',rSix:'Last 6 months',rNote:'Record a payment by opening an accepted quote and entering a date. This is not a tax or accounting report.',paidBad:'Payment needs status “Accepted” and a date that is not in the future',pT:'Dashboard',pCust:'Customers',pActive:'Active customers',pWait:'Quotes awaiting reply',pSum:'Accepted quotes',pDue:'Due and overdue follow-ups',pNone:'No follow-ups due today.',follow:'Follow-up',rd:'Follow-up date (optional)',rn:'Follow-up note',late:'Overdue',today:'Today',fdone:'Mark as followed up',fdoneMsg:'Follow-up closed',qTitle:'Quotes',qAdd:'+ New quote',qEdit:'Edit quote',qSearch:'Search customer or service',qEmpty:'No quotes yet. Create one with “+ New quote”.',qNote:'Quotes are not sent automatically. You update the status.',customer:'Customer',draft:'Draft',sent:'Sent',yes:'Accepted',no:'Declined',qNeed:'Choose a customer, a service and a valid amount',qFirst:'Add a customer and a service first',pick:'Choose',myQ:'Quotes',myS:'My services',total:'Accepted total',svcAdd:'+ New service',svcEdit:'Edit service',svcSearch:'Search services',svcName:'Service name',price:'Price (₺)',svcEmpty:'No services yet. Add one with “+ New service”.',svcNeed:'Enter a service name and a valid price',svcDemo:'These are sample records. Changes reset when the page reloads.',svcOwn:'Records are stored unencrypted in this browser only.',nav:['Dashboard','Customers','Quotes','Reports'],
+l1:'Sign up with your phone number',l1i:'Demo screen: no SMS is sent and your number is not saved. Do not enter a real number.',lgo:'Get code',lskip:'Skip sign-up',l2:'Verification code',l2i:'No SMS was sent. Demo code: 123456',lcode:'6-digit code',lver:'Verify',lbad:'Enter a number of valid length',lcbad:'Wrong code',ldone:'Demo sign-up complete'};
+Object.assign(TEXT.tr,{loc:'tr-TR',l1:'Telefon numaranızla kayıt olun',l1i:'Deneme ekranı: SMS gönderilmez ve numaranız kaydedilmez. Gerçek numara yazmayın.',lgo:'Kod iste',lskip:'Kaydı atla',l2:'Doğrulama kodu',l2i:'SMS gönderilmedi. Deneme kodu: 123456',lcode:'6 haneli kod',lver:'Doğrula',lbad:'Geçerli uzunlukta bir numara yazın',lcbad:'Kod hatalı',ldone:'Deneme kaydı tamamlandı'});
+Object.assign(TEXT.tr,{own:'Kayıtlarım',ownNote:'Kayıtlar veritabanınızda saklanır.',svcOwn:'Kayıtlar veritabanınızda saklanır.',saving:'Kaydediliyor…',fail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',l1:'Giriş yapın',l1i:'Deneme sürümü. Gerçek müşteri bilgisi girmeyin.',mail:'E-posta',pass:'Şifre',lgo:'Giriş yap',lskip:'Örnek verilerle gez',lbad:'E-posta ve şifre yazın',lcbad:'E-posta veya şifre hatalı',lnet:'Bağlanılamadı. Sayfayı yenileyip yeniden deneyin.',logout:'Çıkış yap',paidNow:'Bugün ödendi'});
+Object.assign(TEXT.en,{own:'My records',ownNote:'Records are stored in your database.',svcOwn:'Records are stored in your database.',saving:'Saving…',fail:'Could not save. Check your connection and try again.',l1:'Sign in',l1i:'Test version. Do not enter real customer data.',mail:'Email',pass:'Password',lgo:'Sign in',lskip:'Browse sample data',lbad:'Enter your email and password',lcbad:'Wrong email or password',lnet:'Could not connect. Reload the page and try again.',logout:'Sign out',paidNow:'Paid today'});
+Object.assign(TEXT.tr,{curL:'Yeni kayıtlar için para birimi',biz:'İşletme adı (paylaşılan teklifin altına yazılır)',bizSave:'Kaydet',share:'Müşteriyle paylaş',shT:'Teklifi paylaş',shI:'Metni göndermeden önce değiştirebilirsiniz.',shGo:'Paylaş',copy:'Kopyala',copied:'Metin kopyalandı',noCopy:'Kopyalanamadı. Metni basılı tutarak kopyalayın.',dirty:'Önce değişiklikleri kaydedin',mark:'Durumu “Gönderildi” yap',pdf:'PDF olarak hazırla',pdfT:'PDF teklif',pdfI:'Müşteriye açıklama (isteğe bağlı, kaydedilmez)',pdfH:'Örnek: Fiyata albüm ve 200 fotoğraf dahildir.',pdfGo:'PDF paylaş',pdfBad:'PDF hazırlanamadı. Tekrar deneyin.',pTitle:'Teklif',pTo:'Hazırlanan',pDate:'Tarih',pAmount:'Tutar',pTotal:'Toplam',pDesc:'Açıklama',pFoot:'Bu belge bir tekliftir, fatura değildir.',msg:(q,p,b)=>`Merhaba ${q.cust},\nTeklifiniz aşağıdadır:\n\nHizmet: ${q.service}\nTutar: ${p}\n\nSorularınız için bana yazabilirsiniz.${b?'\n'+b:''}`,who:'Giriş yapılan hesap',curQ:'Para birimi',price:'Fiyat'});
+Object.assign(TEXT.en,{curL:'Currency for new records',biz:'Business name (added below shared quotes)',bizSave:'Save',share:'Share with customer',shT:'Share quote',shI:'You can edit the text before sending.',shGo:'Share',copy:'Copy',copied:'Text copied',noCopy:'Could not copy. Press and hold the text to copy it.',dirty:'Save your changes first',mark:'Mark as “Sent”',pdf:'Create as PDF',pdfT:'PDF quote',pdfI:'Description for the customer (optional, not saved)',pdfH:'Example: Price includes an album and 200 photos.',pdfGo:'Share PDF',pdfBad:'Could not create the PDF. Try again.',pTitle:'Quote',pTo:'Prepared for',pDate:'Date',pAmount:'Amount',pTotal:'Total',pDesc:'Description',pFoot:'This document is a quote, not an invoice.',msg:(q,p,b)=>`Hello ${q.cust},\nHere is your quote:\n\nService: ${q.service}\nPrice: ${p}\n\nIf you have any questions, just reply to me.${b?'\n'+b:''}`,who:'Signed in as',curQ:'Currency',price:'Price'});
+Object.assign(TEXT.tr,{forgot:'Şifremi unuttum',fMail:'Önce e-posta adresinizi yazın',fSent:'Bu e-posta kayıtlıysa şifre yenileme bağlantısı gönderildi. Gereksiz (spam) klasörüne de bakın.',fLimit:'Çok sık istendi. Bir saat sonra tekrar deneyin.',fNoAuth:'Test aşamasında bu adrese e-posta gönderilemiyor.',fFail:'E-posta gönderilemedi. Daha sonra tekrar deneyin.',fOld:'Bağlantının süresi dolmuş veya daha önce kullanılmış. Yenisini isteyin.',n1:'Yeni şifre belirleyin',n1i:'En az 8 karakter yazın. Başka yerde kullandığınız bir şifreyi kullanmayın.',nPass:'Yeni şifre',nPass2:'Yeni şifre (tekrar)',nGo:'Şifreyi kaydet',nShort:'Şifre en az 8 karakter olmalı',nDiff:'İki şifre aynı değil',nSame:'Yeni şifre eskisinden farklı olmalı',nWeak:'Bu şifre zayıf. Daha uzun bir şifre seçin.',nFail:'Şifre kaydedilemedi. Tekrar deneyin.',nDone:'Şifreniz değişti. ARVION uygulamasına yeni şifrenizle girin.'});
+Object.assign(TEXT.en,{forgot:'Forgot password',fMail:'Enter your email address first',fSent:'If this email is registered, a reset link has been sent. Check your spam folder too.',fLimit:'Too many requests. Try again in an hour.',fNoAuth:'Emails cannot be sent to this address during testing.',fFail:'Could not send the email. Try again later.',fOld:'This link has expired or was already used. Request a new one.',n1:'Set a new password',n1i:'Use at least 8 characters, and not a password you use elsewhere.',nPass:'New password',nPass2:'New password (again)',nGo:'Save password',nShort:'Use at least 8 characters',nDiff:'The passwords do not match',nSame:'The new password must be different from the old one',nWeak:'This password is weak. Choose a longer one.',nFail:'Could not save the password. Try again.',nDone:'Password changed. Sign in to the ARVION app with your new password.'});
+Object.assign(TEXT.tr,{bak:'Yedeğimi indir',bakT:'Yedek',bakW:'Hazırlanıyor…',bakOk:(c,s,q)=>`${c} müşteri, ${s} hizmet ve ${q} teklif hazır.`,bakI:'Açılan menüden “Dosyalar’a Kaydet”i seçin. Dosyada müşteri bilgileri vardır, başkalarıyla paylaşmayın.',bakGo:'Dosyayı kaydet',bakBad:'Yedek hazırlanamadı. İnternetinizi kontrol edip tekrar deneyin.',cs:'Müşteriler',date:'Tarih',paidD:'Ödeme tarihi',fDate:'Takip tarihi',amt:'Tutar'});
+Object.assign(TEXT.en,{bak:'Download my backup',bakT:'Backup',bakW:'Preparing…',bakOk:(c,s,q)=>`Ready: ${c} customers, ${s} services, ${q} quotes.`,bakI:'Choose “Save to Files” in the menu that opens. The file contains customer details, so do not share it.',bakGo:'Save file',bakBad:'Could not prepare the backup. Check your connection and try again.',cs:'Customers',date:'Date',paidD:'Payment date',fDate:'Follow-up date',amt:'Amount'});
+Object.assign(TEXT.tr,{priv:'Gizlilik ve Aydınlatma Metni',delA:'Hesabımı sil',delI:'Hesabınız ve yukarıdaki kayıtların hepsi kalıcı olarak silinir. Bu işlem geri alınamaz.',delN:(c,s,q)=>`${c} müşteri, ${s} hizmet, ${q} teklif`,delB:'Önce yedeğimi al',delW:'SİL',delL:'Onaylamak için SİL yazın',delGo:'Kalıcı olarak sil',delP:'Siliniyor…',delOk:'Hesabınız ve kayıtlarınız silindi.',delBad:'Silinip silinmediği doğrulanamadı. İnternetinizi kontrol edip yeniden giriş yapmayı deneyin.'});
+Object.assign(TEXT.en,{priv:'Privacy Notice',delA:'Delete my account',delI:'Your account and all the records above will be permanently deleted. This cannot be undone.',delN:(c,s,q)=>`${c} customers, ${s} services, ${q} quotes`,delB:'Get my backup first',delW:'DELETE',delL:'Type DELETE to confirm',delGo:'Delete permanently',delP:'Deleting…',delOk:'Your account and records were deleted.',delBad:'Could not confirm the deletion. Check your connection and try signing in again.'});
+Object.assign(TEXT.tr,{join:'Yeni hesap oluştur',j1:'Hesap oluşturun',j1i:'Şifreniz en az 8 karakter olsun. Bu bir deneme sürümüdür, gerçek müşteri bilgisi girmeyin.',jPass2:'Şifre (tekrar)',jOk:'<a href="privacy.html" style="color:#c9ae7c">Gizlilik ve Aydınlatma Metni</a>’ni okudum ve 18 yaşından büyüğüm.',jGo:'Hesap oluştur',jBack:'Giriş ekranına dön',jMail:'Geçerli bir e-posta adresi yazın',jNeed:'Devam etmek için kutuyu işaretleyin',jSent:'E-postanızı kontrol edin. Doğrulama bağlantısına bastıktan sonra buradan giriş yapın. E-posta gelmediyse spam klasörüne bakın. Bu adresle zaten hesabınız varsa doğrudan giriş yapın.',jOff:'Yeni kayıtlar şu an kapalı.',jHave:'Bu e-postayla zaten bir hesap var. Giriş yapın veya “Şifremi unuttum”a basın.',jFail:'Hesap oluşturulamadı. Daha sonra tekrar deneyin.',jDone:'E-postanız doğrulandı. Şimdi giriş yapabilirsiniz.',jWait:'Önce e-postanızı doğrulayın. Size yeni bir bağlantı gönderdik.',jWait2:'Önce e-postanızı doğrulayın. Gelen kutunuza ve spam klasörüne bakın.'});
+Object.assign(TEXT.en,{join:'Create an account',j1:'Create your account',j1i:'Use a password of at least 8 characters. This is a test version, so do not enter real customer data.',jPass2:'Password (again)',jOk:'I have read the <a href="privacy.html" style="color:#c9ae7c">Privacy Notice</a> and I am over 18.',jGo:'Create account',jBack:'Back to sign in',jMail:'Enter a valid email address',jNeed:'Tick the box to continue',jSent:'Check your email. Open the confirmation link, then sign in here. If it has not arrived, check your spam folder. If you already have an account with this address, just sign in.',jOff:'New sign-ups are closed at the moment.',jHave:'An account with this email already exists. Sign in or use “Forgot password”.',jFail:'Could not create the account. Try again later.',jDone:'Your email is confirmed. You can sign in now.',jWait:'Confirm your email first. We have sent you a new link.',jWait2:'Confirm your email first. Check your inbox and spam folder.'});
+Object.assign(TEXT.tr,{cal:'Takvime ekle',calI:'Takviminiz seçtiğiniz saatte bildirim verir.',calH:'Hatırlatma saati',calN:'Takip tarihi sonradan değişirse takvimdeki kayıt kendiliğinden değişmez.',calPast:'Bu tarih ve saat geçmiş. Daha ileri bir saat seçin veya takip tarihini değiştirin.',calAlt:'Açılmadıysa: dosya olarak paylaş',calGo:'Takvimi aç',calBack:'Ekledikten sonra ARVION uygulamasına dönebilirsiniz.',calBad:'Takvim dosyası açılamadı. Tekrar deneyin.',calS:n=>n+' – takip'});
+Object.assign(TEXT.en,{cal:'Add to calendar',calI:'Your calendar will notify you at the time you choose.',calH:'Reminder time',calN:'If you change the follow-up date later, the calendar entry does not change by itself.',calPast:'This date and time has passed. Choose a later time or change the follow-up date.',calAlt:'Did not open? Share as a file',calGo:'Open calendar',calBack:'After adding it, you can go back to the ARVION app.',calBad:'Could not open the calendar file. Try again.',calS:n=>n+' – follow-up'});
+Object.assign(TEXT.tr,{eye:'Göster',eyeOff:'Gizle',eyeL:'Şifreyi göster'});Object.assign(TEXT.en,{eye:'Show',eyeOff:'Hide',eyeL:'Show password'});
+Object.assign(TEXT.tr,{team:'İşletme',teamNote:b=>b+' müşterileri. Yalnızca görüntüleyebilirsiniz.',teamEmpty:'İşletme henüz müşteri eklememiş.',tm:'Personel',tmI:'Personel, müşterilerinizi ve detaylarını yalnızca görür. Teklifleri, fiyatları ve geliri göremez.',tmMail:'Personelin e-postası',tmAdd:'Personel ekle',tmOk:'Eklendi. Bu e-postayla ARVION’a girince daveti görecek.',tmWait:'Davet bekliyor',tmOn:'Erişimi var',tmDel:'Çıkar',tmSure:'Onayla',tmGone:'Personel çıkarıldı',tmNone:'Henüz personel yok.',tmHave:'Bu e-posta zaten ekli',tmSelf:'Kendi e-postanızı ekleyemezsiniz',tmBad:'İşlem yapılamadı. İnternetinizi kontrol edip tekrar deneyin.',inv:'Personel daveti',invI:'sizi personel olarak ekledi. Kabul ederseniz bu işletmenin müşterilerini görebilirsiniz. Tanımıyorsanız reddedin.',invY:'Kabul et',invN:'Reddet',invNo:'Davet reddedildi'});
+Object.assign(TEXT.en,{team:'Business',teamNote:b=>'Customers of '+b+'. View only.',teamEmpty:'The business has not added any customers yet.',tm:'Staff',tmI:'Staff can only view your customers and their details. They cannot see quotes, prices or income.',tmMail:'Staff member’s email',tmAdd:'Add staff',tmOk:'Added. They will see the invitation when they sign in to ARVION with this email.',tmWait:'Invitation pending',tmOn:'Has access',tmDel:'Remove',tmSure:'Confirm',tmGone:'Staff member removed',tmNone:'No staff yet.',tmHave:'This email is already added',tmSelf:'You cannot add your own email',tmBad:'That did not work. Check your connection and try again.',inv:'Staff invitation',invI:'added you as staff. If you accept, you can view this business’s customers. Decline if you do not know them.',invY:'Accept',invN:'Decline',invNo:'Invitation declined'});
+Object.assign(TEXT.tr,{tm:'Erişim izinleri',tmI:'Eklediğiniz kişi giriş ekranında “Personel”i seçer. Müşterilerinizi ve detaylarını yalnızca görür; teklifleri, fiyatları ve geliri göremez.',tmMail:'Erişim verilecek kişinin e-postası',tmAdd:'Erişim ver',tmOk:'Eklendi. Bu e-postayla “Personel” girişi yapınca daveti görecek.',tmGone:'Erişim kaldırıldı',tmNone:'Henüz kimseye erişim vermediniz.',rl:{admin:'Yönetici',staff:'Personel',client:'Müşteri'},rlL:'Giriş türü',sI:'Yöneticinizin eklediği e-postayla giriş yapın. Deneme sürümüdür, gerçek müşteri bilgisi girmeyin.',cI:'Müşteri girişi henüz açık değil, hazırlanıyor.',sNo:'Bu hesabın personel erişimi yok. Yöneticinizden bu e-postayı eklemesini isteyin. İşletme sahibiyseniz “Yönetici”yi seçin.',sHint:'Personelseniz çıkış yapıp giriş ekranında “Personel”i seçin.',sWait:'Daveti kabul edince müşteriler burada görünür.'});
+Object.assign(TEXT.en,{tm:'Access permissions',tmI:'The person you add chooses “Staff” on the sign-in screen. They can only view your customers and their details, not quotes, prices or income.',tmMail:'Email of the person to give access',tmAdd:'Give access',tmOk:'Added. They will see the invitation when they sign in as “Staff” with this email.',tmGone:'Access removed',tmNone:'You have not given anyone access yet.',rl:{admin:'Admin',staff:'Staff',client:'Customer'},rlL:'Sign-in type',sI:'Sign in with the email your admin added. This is a test version, so do not enter real customer data.',cI:'Customer sign-in is not open yet. It is being prepared.',sNo:'This account has no staff access. Ask your admin to add this email. If you own the business, choose “Admin”.',sHint:'If you are staff, sign out and choose “Staff” on the sign-in screen.',sWait:'Customers will appear here once you accept the invitation.'});
+Object.assign(TEXT.tr,{tm:'Kullanıcılar',sideT:'Yan menü',s_menu:'Menü',s_stock:'Ürün stoğu',s_news:'Duyurular',s_users:'Kullanıcılar',s_set:'Ayarlar',wip:'Hazırlanıyor',wipI:'Bu bölüm henüz çalışmıyor, hazırlanıyor.',d_menu:'Müşterilerinizin göreceği ürün ve hizmet listesi burada olacak.',d_stock:'Eldeki ürünler ve adetleri burada olacak.',d_news:'İşletme duyuruları burada olacak.',uDemo:'Kullanıcıları görmek için giriş yapın',uStaff:'Kullanıcıları yalnızca yönetici ekleyip çıkarabilir.',uMe:'siz'});
+Object.assign(TEXT.en,{tm:'Users',sideT:'Side menu',s_menu:'Menu',s_stock:'Product stock',s_news:'Announcements',s_users:'Users',s_set:'Settings',wip:'Coming soon',wipI:'This section does not work yet. It is being prepared.',d_menu:'The product and service list your customers will see goes here.',d_stock:'Products in stock and their quantities go here.',d_news:'Business announcements go here.',uDemo:'Sign in to see users',uStaff:'Only the admin can add or remove users.',uMe:'you'});
+Object.assign(TEXT.tr,{stAdd:'+ Yeni ürün',stEdit:'Ürünü düzenle',stQty:'Adet',stName:'Ürün adı',stSearch:'Ürün ara',stEmpty:'Henüz ürün yok. “+ Yeni ürün” ile ekleyin.',stEmptyT:'İşletme henüz ürün eklememiş.',stNeed:'Ürün adı yazın',stNum:'Adet 0 ile 1.000.000 arasında tam sayı olmalı',stOut:'Tükendi',stNote:'Adedi − ve + ile değiştirin. Sayıyı elle yazmak için ürünün adına basın.',stDemo:'Bunlar örnek ürünler. Değişiklikler sayfa yenilenince sıfırlanır.',stWait:'Ürünler yükleniyor…',stBad:'Ürünler yüklenemedi. İnternetinizi kontrol edin.',stRetry:'Tekrar dene',stFail:'Kaydedilemedi. İnternetinizi kontrol edip yeniden deneyin.',stLess:'Bir azalt',stMore:'Bir artır',
+bakOk:(c,s,q,p)=>`${c} müşteri, ${s} hizmet, ${q} teklif ve ${p} ürün hazır.`,delN:(c,s,q,p)=>`${c} müşteri, ${s} hizmet, ${q} teklif, ${p} ürün`,
+tmI:'Eklediğiniz kişi giriş ekranında “Personel”i seçer. Müşterilerinizi ve detaylarını yalnızca görür. Ürün stoğunu görür ve adetleri değiştirebilir. Teklifleri, hizmet fiyatlarını ve geliri göremez.',invI:'sizi personel olarak ekledi. Kabul ederseniz bu işletmenin müşterilerini ve ürün stoğunu görebilirsiniz. Tanımıyorsanız reddedin.'});
+Object.assign(TEXT.en,{stAdd:'+ New product',stEdit:'Edit product',stQty:'Quantity',stName:'Product name',stSearch:'Search products',stEmpty:'No products yet. Add one with “+ New product”.',stEmptyT:'The business has not added any products yet.',stNeed:'Enter a product name',stNum:'Quantity must be a whole number from 0 to 1,000,000',stOut:'Out of stock',stNote:'Use − and + to change the quantity. Tap the product name to type a number.',stDemo:'These are sample products. Changes reset when the page reloads.',stWait:'Loading products…',stBad:'Could not load products. Check your connection.',stRetry:'Try again',stFail:'Could not save. Check your connection and try again.',stLess:'Decrease by one',stMore:'Increase by one',
+bakOk:(c,s,q,p)=>`Ready: ${c} customers, ${s} services, ${q} quotes, ${p} products.`,delN:(c,s,q,p)=>`${c} customers, ${s} services, ${q} quotes, ${p} products`,
+tmI:'The person you add chooses “Staff” on the sign-in screen. They can only view your customers and their details. They can see product stock and change quantities. They cannot see quotes, service prices or income.',invI:'added you as staff. If you accept, you can view this business’s customers and product stock. Decline if you do not know them.'});
+// GİRİŞ TÜRÜ: yalnızca hangi ekranın açılacağını seçer. Kimin neyi görebileceğini veritabanı denetler.
+const RKEY='arvion_role';let role=null;try{role=localStorage.getItem(RKEY)}catch(e){}if(role!=='admin'&&role!=='staff')role=null;
+function setRole(v,save){role=v;if(save)try{localStorage.setItem(RKEY,v)}catch(e){}}
+let T=TEXT.tr;try{if(localStorage.getItem('arvion_lang')==='en')T=TEXT.en}catch(e){}
+const STATUS=['lead','offer','active','done'], KEY='arvion_own_v1';
+const demo=[
+ {id:1,name:'Elif Örnek',phone:'0500 000 00 01',service:'Düğün fotoğrafçılığı',status:'offer',memo:'Haziran düğünü'},
+ {id:2,name:'Deniz Deneme',phone:'0500 000 00 02',service:'İngilizce özel ders',status:'active',memo:'Salı akşamları'},
+ {id:3,name:'Örnek Organizasyon',phone:'0500 000 00 03',service:'Kurumsal etkinlik',status:'lead',memo:''},
+ {id:4,name:'Can Misal',phone:'0500 000 00 04',service:'İşletme danışmanlığı',status:'done',memo:''},
+ {id:5,name:'Işıl Taslak',phone:'0500 000 00 05',service:'Gelin makyajı',status:'active',memo:'Prova yapılacak'}];
+let own=[];
+let mode='demo',filter='all',tab=0;
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+[[0,0,'Teklifi sor'],[2,-2,'Tarihi netleştir'],[4,3,'Prova saati']].forEach(([i,n,t])=>{demo[i].rd=day(n);demo[i].rn=t});
+const due=d=>(d<day(0)?T.late+': ':d===day(0)?T.today+': ':T.follow+': ')+new Date(d+'T12:00').toLocaleDateString(T.loc);
+const SKEY='arvion_own_services_v1';
+const demoSvc=[{id:1,name:'Düğün fotoğraf çekimi',price:15000},{id:2,name:'Özel ders (60 dakika)',price:900},{id:3,name:'Gelin makyajı',price:6000},{id:4,name:'Danışmanlık seansı',price:2500}];
+let ownSvc=[];
+const svc=()=>mode==='demo'?demoSvc:ownSvc;
+const QKEY='arvion_own_quotes_v1', QS=['draft','sent','yes','no'];
+let sub='q',qf='all';
+const demoQ=[{id:1,cust:'Elif Örnek',service:'Düğün fotoğraf çekimi',price:15000,status:'sent',date:'2026-12-20',memo:''},{id:2,cust:'Deniz Deneme',service:'Özel ders (60 dakika)',price:900,status:'yes',date:'2026-12-22',memo:''}];
+let ownQ=[];
+const quotes=()=>mode==='demo'?demoQ:ownQ;
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+demoQ[1].paid=ago(3);demoQ.push({id:3,cust:'Can Misal',service:'Danışmanlık seansı',price:2500,status:'yes',date:ago(45),paid:ago(40),memo:''},{id:4,cust:'Örnek Organizasyon',service:'Danışmanlık seansı',price:400,cur:'EUR',status:'yes',date:ago(10),paid:ago(8),memo:''});
+[...demoQ,...demoSvc].forEach(x=>x.cur=x.cur||'TRY');
+let cur='TRY';try{cur=localStorage.getItem('arvion_cur')||'TRY'}catch(e){}
+const CURS={TRY:'₺ TRY',USD:'$ USD',EUR:'€ EUR',GBP:'£ GBP'};if(!CURS[cur])cur='TRY';
+const money=(n,c=cur)=>new Intl.NumberFormat(T.loc,{style:'currency',currency:c,maximumFractionDigits:2}).format(n);
+// Farklı para birimleri asla birbiriyle toplanmaz; her biri ayrı yazılır.
+const total=(a,c)=>a.filter(x=>x.cur===c).reduce((s,x)=>s+x.price,0);
+const used=a=>Object.keys(CURS).filter(c=>a.some(x=>x.cur===c));
+const totals=(a,sep)=>used(a).map(c=>money(total(a,c),c)).join(sep)||money(0);
+const $=id=>document.getElementById(id), data=()=>mode==='demo'?demo:mode==='team'?shared:own;
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const low=s=>String(s).toLocaleLowerCase(T.loc);
+let timer;function toast(m,ms=2500){$('toast').textContent=m;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',ms)}
+// ---- BULUT BAĞLANTISI (Supabase) ----
+// Aşağıdaki anahtar herkese açık türdendir. Kayıtları giriş şartı ve veritabanındaki kilit korur.
+const SB='https://hvizdupysbovipztgzin.supabase.co', PK='sb_publishable_PVi3IRM3WMLzy3_pFxBQEA_Vd9uUW3X', SS='arvion_session';
+var session=null;try{session=JSON.parse(localStorage.getItem(SS))}catch(e){}
+function keep(s){session=s;try{s?localStorage.setItem(SS,JSON.stringify(s)):localStorage.removeItem(SS)}catch(e){}}
+async function auth(grant,body){
+ const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok){const e=new Error('auth');e.status=r.status;e.code=await code(r);throw e}
+ const j=await r.json();keep({m:(j.user&&j.user.email)||'',b:(j.user&&j.user.user_metadata&&j.user.user_metadata.business_name)||'',a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000});
+}
+function signOut(){side(false);keep(null);recovery=null;joining=false;notice='';own=[];ownSvc=[];ownQ=[];snap={};shared=[];teams=[];stockReset();mode='demo';tab=0;close();paintLogin();$('login').style.display='flex';render()}
+async function fresh(){
+ if(!session){signOut();throw new Error('session')}
+ if(Date.now()>session.x){try{await auth('refresh_token',{refresh_token:session.r})}catch(e){if(e.status)signOut();throw e}}
+}
+// İşletme adı, giriş yapılan hesabın profilinde saklanır (ayrı tablo gerekmez).
+let demoBiz='Örnek İşletme';
+const bizName=()=>mode==='demo'?demoBiz:(session&&session.b)||'';
+async function profile(name){
+ await fresh();
+ const r=await fetch(SB+'/auth/v1/user',{method:name===undefined?'GET':'PUT',headers:{apikey:PK,Authorization:'Bearer '+session.a,'Content-Type':'application/json'},body:name===undefined?undefined:JSON.stringify({data:{business_name:name}})});
+ if(!r.ok)throw new Error(r.status);
+ const u=await r.json();keep({...session,m:u.email||'',b:(u.user_metadata&&u.user_metadata.business_name)||''});
+}
+async function api(method,path,body){
+ await fresh();
+ const r=await fetch(SB+'/rest/v1/'+path,{method,headers:{apikey:PK,Authorization:'Bearer '+session.a,'Content-Type':'application/json',Prefer:'return=representation'},body:body&&JSON.stringify(body)});
+ if(!r.ok){let c='';try{c=(await r.json()).code||''}catch(_){}throw new Error(r.status+' '+c)}
+ return r.status===204?null:r.json();
+}
+const TABLES={
+ customers:{list:()=>own,order:'name',out:c=>({name:c.name,phone:c.phone||'',service:c.service||'',status:c.status,memo:c.memo||'',follow_date:c.rd||null,follow_note:c.rn||''}),
+  in:r=>({id:r.id,name:r.name,phone:r.phone||'',service:r.service||'',status:r.status,memo:r.memo||'',rd:r.follow_date||'',rn:r.follow_note||''})},
+ services:{list:()=>ownSvc,order:'name',out:s=>({name:s.name,price:s.price,currency:s.cur}),in:r=>({id:r.id,name:r.name,price:Number(r.price),cur:CURS[r.currency]?r.currency:'TRY'})},
+ quotes:{list:()=>ownQ,order:'created_at.desc',out:q=>({customer_name:q.cust,service_name:q.service,price:q.price,currency:q.cur,status:q.status,paid_on:q.paid||null,memo:q.memo||''}),
+  in:r=>({id:r.id,cust:r.customer_name,service:r.service_name,price:Number(r.price),cur:CURS[r.currency]?r.currency:'TRY',status:r.status,paid:r.paid_on||'',memo:r.memo||'',date:r.created_at})}};
+let snap={};
+// E-postadaki bağlantıdan gelindiyse: anahtarı adres çubuğundan hemen sil, yalnızca bellekte tut.
+let recovery=null,oldLink=false,joining=false,notice='';
+function readLink(){
+ const h=new URLSearchParams(location.hash.slice(1));if(!h.has('access_token')&&!h.has('error'))return;
+ history.replaceState(null,'',location.pathname);
+ if(h.get('type')==='recovery'&&h.get('refresh_token'))recovery={a:h.get('access_token'),r:h.get('refresh_token'),x:Date.now()+(Number(h.get('expires_in')||3600)-60)*1000};
+ else if(h.get('type')==='signup')notice='jDone';
+ else if(h.has('error'))oldLink=true;
+}
+readLink();window.addEventListener('hashchange',()=>{readLink();if(recovery||notice){joining=false;$('login').style.display='flex';paintLogin()}});
+// Veritabanı bir seferde en çok 1000 satır verir; hepsi gelene kadar devam et.
+// Kendi kayıtları ile personel olarak görülen kayıtlar asla karışmasın diye her istek hesap numarasıyla süzülür.
+const uid=()=>JSON.parse(atob(session.a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;
+async function all(n,who){await fresh();const f='&user_id='+(who||'eq.'+uid()),out=[];for(;;){const p=await api('GET',n+'?select=*'+f+'&order='+(TABLES[n]?TABLES[n].order:'name')+',id&limit=1000&offset='+out.length);out.push(...p);if(p.length<1000)return out}}
+async function load(){
+ const names=Object.keys(TABLES),res=await Promise.all(names.map(n=>all(n)));
+ const rows={};names.forEach((n,i)=>{rows[n]=res[i].map(TABLES[n].in);snap[n]=new Map(rows[n].map(x=>[x.id,JSON.stringify(TABLES[n].out(x))]))});
+ own=rows.customers;ownSvc=rows.services;ownQ=rows.quotes;
+}
+async function sync(){
+ for(const n in TABLES){
+  const t=TABLES[n],old=snap[n],now=[...t.list()],ids=new Set(now.map(x=>x.id));
+  for(const x of now){const row=t.out(x),s=JSON.stringify(row);
+   if(!old.has(x.id))await api('POST',n,{id:x.id,...row});
+   else if(old.get(x.id)!==s){if(!(await api('PATCH',n+'?id=eq.'+x.id,row)).length)throw new Error('missing')}
+   else continue;
+   old.set(x.id,s)}
+  for(const id of [...old.keys()])if(!ids.has(id)){await api('DELETE',n+'?id=eq.'+id);old.delete(id)}
+ }
+}
+// ---- PERSONEL: yetkiyi veritabanı denetler; buradaki ekran yalnızca gösterir. ----
+let shared=[],teams=[];
+const bizOf=t=>t.business||t.owner_email;
+async function loadTeam(){
+ const v=await api('POST','rpc/my_invites',{}),on=v.filter(t=>t.accepted);
+ const rows=on.length?(await all('customers','in.('+on.map(t=>t.owner_id).join(',')+')')).map(TABLES.customers.in):[];
+ teams=on;shared=rows;return v.filter(t=>!t.accepted);
+}
+function invite(t){
+ open(`<h2>${T.inv}</h2><p style="margin-top:10px;overflow-wrap:anywhere">${t.business?`<b>${esc(t.business)}</b> (${esc(t.owner_email)})`:`<b>${esc(t.owner_email)}</b>`} ${T.invI}</p><div class="actions"><button class="line" id="i_n">${T.invN}</button><button class="gold" id="i_y">${T.invY}</button></div>`);
+ const go=async ok=>{$('i_n').disabled=$('i_y').disabled=true;
+  try{await api('POST','rpc/answer_invite',{p_id:t.id,p_ok:ok});const rest=await loadTeam();close();if(!ok)toast(T.invNo);if(!teams.length&&!rest.length)return noAccess();filter='all';$('q').value='';render();loadStock();if(rest.length)invite(rest[0])}
+  catch(e){close();toast(T.tmBad,5000)}};
+ $('i_n').onclick=()=>go(false);$('i_y').onclick=()=>go(true);
+}
+async function teamSheet(){
+ open(`<h2>${T.tm}</h2><p class="note" style="font-size:14px">${T.tmI}</p><div id="m_l"><p class="note">…</p></div><label for="m_m">${T.tmMail}</label><input id="m_m" type="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="actions"><button class="line" id="x">${T.close}</button><button class="gold" id="m_a">${T.tmAdd}</button></div>`);
+ const box=$('m_l'),mail=$('m_m'),add=$('m_a');$('x').onclick=close;
+ const list=async()=>{let v;try{await fresh();v=await api('GET','staff?select=id,email,user_id&owner_id=eq.'+uid()+'&order=created_at')}catch(e){box.innerHTML=`<p class="note">${T.tmBad}</p>`;return}
+  box.innerHTML=v.map(m=>`<div class="item"><span class="grow"><b style="overflow-wrap:anywhere">${esc(m.email)}</b><small>${m.user_id?T.tmOn:T.tmWait}</small></span><button class="line" data-m="${m.id}">${T.tmDel}</button></div>`).join('')||`<p class="note">${T.tmNone}</p>`};
+ box.onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent=T.tmSure;return}
+  b.disabled=true;try{await api('DELETE','staff?id=eq.'+b.dataset.m);toast(T.tmGone)}catch(x){toast(T.tmBad,5000)}await list()};
+ add.onclick=async()=>{const email=mail.value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email))return toast(T.jMail);if(email===(session.m||'').toLowerCase())return toast(T.tmSelf);
+  add.disabled=true;try{await api('POST','staff',{email});mail.value='';toast(T.tmOk,7000);await list()}catch(e){toast(e.message.includes('23505')?T.tmHave:T.tmBad,5000)}add.disabled=false};
+ await list();
+}
+// ---- YAN MENÜ ---- (4: Ayarlar, 6: Ürün stoğu, 5 ve 7: henüz hazırlanan bölümler)
+const SIDE=[['menu',5],['stock',6],['news',7],['users',0],['set',4]];
+function side(on){$('side').style.display=on?'block':'none';$('burger').setAttribute('aria-expanded',on);if(!on)return;
+ $('side_l').innerHTML=(mode==='team'?`<button data-s="1" class="${tab===1?'on':''}">${T.title}</button>`:'')+SIDE.map(([k,n])=>`<button data-s="${n||'users'}" class="${n&&n===tab?'on':''}">${T['s_'+k]}${n===5||n===7?`<small>${T.wip}</small>`:''}</button>`).join('');
+ $('side_w').textContent=session?session.m:T.demo;$('side_x').focus()}
+$('burger').onclick=()=>side(true);$('side_x').onclick=()=>side(false);
+$('side').onclick=e=>{if(e.target===$('side'))return side(false);const b=e.target.closest('[data-s]');if(!b)return;side(false);
+ if(b.dataset.s==='users')return mode==='demo'?toast(T.uDemo):mode==='team'?staffUsers():teamSheet();
+ tab=Number(b.dataset.s);$('q').value='';if(tab===6)loadStock();render();document.querySelector('main').scrollTop=0};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')side(false)});
+function staffUsers(){const p=(m,k,x)=>`<div class="item"><span class="grow"><b style="overflow-wrap:anywhere">${esc(m)}</b><small>${k}${x}</small></span></div>`;
+ open(`<h2>${T.tm}</h2>${teams.map(t=>p(t.owner_email,T.rl.admin,t.business?' · '+esc(t.business):'')).join('')}${p(session.m,T.rl.staff,' · '+T.uMe)}<p class="note">${T.uStaff}</p><div class="actions"><button class="line" id="x">${T.close}</button></div>`);$('x').onclick=close}
+// Personel uygulamaya geri dönünce liste tazelensin; yetkisi kaldırıldıysa kayıtlar ekrandan silinsin.
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||!session||mode!=='team')return;
+ let w;try{w=await loadTeam()}catch(e){return}
+ if(mode!=='team')return;if(!teams.length&&!w.length)return noAccess();render();loadStock();if(!teams.length&&$('sheet').style.display!=='flex')invite(w[0])});
+function noAccess(){signOut();notice='sNo';paintLogin()}
+// ---- ÜRÜN STOĞU: adet değişikliği "şu kadar artır/azalt" diye gönderilir; iki kişi aynı anda değiştirse de sayı kaybolmaz. ----
+const demoStock=[{id:1,name:'Filtre kahve (250 g)',qty:12},{id:2,name:'Saç bakım kremi',qty:3},{id:3,name:'Hediye kutusu',qty:0}];
+let stockRows=[],stockState='wait',stockRun=0,stockBusy=0,stockChain=Promise.resolve();
+const stock=()=>mode==='demo'?demoStock:stockRows;
+function stockReset(){stockRun++;stockRows=[];stockState='wait'}
+async function readStock(){
+ const who=mode==='team'?(teams.length?'in.('+teams.map(t=>t.owner_id).join(',')+')':null):undefined;
+ return who===null?[]:(await all('stock',who)).map(r=>({id:r.id,name:r.name,qty:r.qty,o:r.user_id}));
+}
+async function loadStock(){
+ if(mode==='demo'||stockBusy)return;const my=++stockRun;
+ try{const v=await readStock();if(my!==stockRun||stockBusy)return;stockRows=v;stockState='ok'}
+ catch(e){if(my!==stockRun)return;if(stockState!=='ok')stockState='bad'}
+ if(tab===6)render();
+}
+function stockJob(fn,msg){
+ stockBusy++;stockRun++;const my=session&&session.m;
+ stockChain=stockChain.then(async()=>{let ok=true;
+  try{if(!session||session.m!==my)return;await fn();if(msg)toast(msg)}catch(e){ok=false}
+  finally{stockBusy--}
+  if(!session||session.m!==my)return;if(!ok){stockState='wait';toast(T.stFail,7000)}if(!stockBusy)await loadStock()});
+}
+function stockAdd(x,d){
+ if(x.qty+d<0||x.qty+d>1e6)return;x.qty+=d;render();
+ if(mode!=='demo')stockJob(()=>api('POST','rpc/change_stock',{p_id:x.id,p_delta:d}));
+}
+function renderStock(){
+ const tm=mode==='team',demoOn=mode==='demo',k=low($('q').value.trim());
+ $('add').textContent=T.stAdd;$('q').placeholder=T.stSearch;
+ if(!demoOn&&stockState!=='ok'){$('note').textContent='';$('list').innerHTML=stockState==='bad'?`<p class="note" style="font-size:14px">${T.stBad}</p><button class="line" data-sr>${T.stRetry}</button>`:`<p class="note" style="font-size:14px">${T.stWait}</p>`;return}
+ $('note').textContent=(demoOn?T.stDemo+' ':'')+(stock().length?T.stNote:'');
+ const btn=(x,d,t,l)=>`<button class="line" data-sd="${d}" data-sk="${x.id}" aria-label="${l}: ${esc(x.name)}" ${d<0&&!x.qty?'disabled':''} style="touch-action:manipulation;width:46px;min-height:46px;padding:0;font-size:22px;${d<0&&!x.qty?'opacity:.35':''}">${t}</button>`;
+ const biz=x=>{const t=tm&&teams.length>1&&teams.find(t=>t.owner_id===x.o);return t?`<small>${esc(bizOf(t))}</small>`:''};
+ $('list').innerHTML=stock().filter(x=>low(x.name).includes(k)).map(x=>`<div class="item" style="gap:8px"><button class="grow" data-se="${x.id}" style="text-align:left;min-height:46px;overflow-wrap:anywhere"><b>${esc(x.name)}</b>${biz(x)}${x.qty?'':`<small>${T.stOut}</small>`}</button>${btn(x,-1,'−',T.stLess)}<b style="min-width:38px;text-align:center;font-size:18px">${x.qty.toLocaleString(T.loc)}</b>${btn(x,1,'+',T.stMore)}</div>`).join('')||`<p class="note" style="font-size:14px">${stock().length?T.none:tm?(teams.length?T.stEmptyT:T.sWait):T.stEmpty}</p>`;
+}
+// Personel yalnızca adedi değiştirir; ad ve silme yönetici içindir (veritabanı da aynı kuralı uygular).
+function stockForm(x){
+ const ro=mode==='team';if(!x&&ro)return;const was=x?x.qty:0;
+ open(`<h2 style="overflow-wrap:anywhere">${ro?esc(x.name):x?T.stEdit:T.stAdd.slice(2)}</h2>${ro?'':`<label for="k_n">${T.stName}</label><input id="k_n" maxlength="120" value="${esc(x&&x.name)}">`}<label for="k_q">${T.stQty}</label><input id="k_q" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="${x?x.qty:''}"><div class="actions"><button class="line" id="x">${T.cancel}</button>${x&&!ro?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ $('x').onclick=close;
+ let armed=false;if(x&&!ro)$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}
+  const l=stock(),i=l.findIndex(y=>y.id===x.id);if(i>-1)l.splice(i,1);close();render();
+  if(mode==='demo')return toast(T.deleted);stockJob(()=>api('DELETE','stock?id=eq.'+x.id),T.deleted)};
+ $('s').onclick=()=>{const name=ro?x.name:$('k_n').value.trim(),raw=$('k_q').value,qty=Number(raw);
+  if(!name)return toast(T.stNeed);if(raw===''||!Number.isInteger(qty)||qty<0||qty>1e6)return toast(T.stNum,4000);
+  close();
+  if(!x){const n={id:crypto.randomUUID(),name,qty};stock().push(n);stock().sort((a,b)=>a.name.localeCompare(b.name,T.loc));$('q').value='';render();
+   if(mode==='demo')return toast(T.saved);toast(T.saving);return stockJob(()=>api('POST','stock',n),T.saved)}
+  const y=stock().find(v=>v.id===x.id)||x,named=name!==x.name,d=qty-was;y.name=name;y.qty+=d;render();
+  if(mode==='demo'||(!named&&!d))return toast(T.saved);toast(T.saving);
+  stockJob(async()=>{if(named&&!(await api('PATCH','stock?id=eq.'+x.id,{name})).length)throw new Error('missing');if(d)await api('POST','rpc/change_stock',{p_id:x.id,p_delta:d})},T.saved)};
+}
+let chain=Promise.resolve();
+function persist(msg){
+ render();
+ if(mode!=='own')return toast(msg);
+ toast(T.saving);
+ chain=chain.then(async()=>{try{await sync();toast(msg)}catch(e){if(!session)return;try{await load()}catch(_){}toast(T.fail+' ('+e.message+')',12000);render()}});
+}
+// auto: giriş türü seçilmeden gelindiyse (eski oturum, şifre yenileme) türü hesaba göre belirler.
+async function enter(auto){
+ const guess=auto||!role,[,,wait]=await Promise.all([load(),profile().catch(()=>{}),loadTeam().catch(e=>{if(!guess&&role==='staff')throw e;return []})]);if(!session)return;
+ const helper=(teams.length||wait.length)&&!own.length&&!ownSvc.length&&!ownQ.length;
+ setRole(guess?(helper?'staff':'admin'):role,true);
+ if(role==='staff'&&!teams.length&&!wait.length)return noAccess();
+ mode=role==='staff'?'team':'own';tab=0;filter=qf='all';$('q').value='';$('login').style.display='none';loadStock();render();
+ if(role==='staff'){if(wait.length)invite(wait[0])}else if(helper)toast(T.sHint,9000);
+}
+function render(){
+ const tm=mode==='team';if(tm&&tab<4)tab=1;const st=tab===4,extra=tab>3,home=tab===0||tab===3||extra,vis=(id,on,d='')=>$(id).style.display=on?d:'none';
+ vis('mode',!tm);vis('nav',!tm);vis('lang',st);vis('out',st&&session);vis('del',st&&session);vis('privp',st,'block');vis('bak',st&&session&&mode==='own');vis('bizbox',st&&!tm);vis('cur',st&&!tm);vis('cur_l',st&&!tm);vis('q',!home||tab===6);vis('add',(!home||tab===6)&&!tm);
+ $('burger').setAttribute('aria-label',T.sideT);$('side_x').setAttribute('aria-label',T.close);document.querySelectorAll('.priv').forEach(a=>a.textContent=T.priv);$('del').textContent=T.delA;$('bak').textContent=T.bak;$('biz_l').textContent=T.biz;$('biz_s').textContent=T.bizSave;if(document.activeElement!==$('biz'))$('biz').value=bizName();$('who').textContent=session&&session.m&&st?T.who+': '+session.m:'';$('cur_l').textContent=T.curL;
+ if(extra){const k={4:'set',5:'menu',6:'stock',7:'news'}[tab];$('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T['s_'+k];$('seg').style.display=$('chips').style.display='none';[...$('nav').children].forEach(b=>b.className='');
+  if(tab===6)return renderStock();
+  $('note').textContent='';$('list').innerHTML=st?'':`<p style="padding:18px 0 6px;font-weight:600">${T.wipI}</p><p class="note" style="font-size:14px">${T['d_'+k]}</p>`;return}
+ if(tab===3){
+  $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.rT;$('note').textContent=T.rNote;$('seg').style.display=$('chips').style.display='none';
+  [...$('nav').children].forEach((b,i)=>b.className=i===3?'on':'');
+  const yes=quotes().filter(x=>x.status==='yes'),paid=yes.filter(x=>x.paid);
+  const months=[0,1,2,3,4,5].map(i=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);return{l:d.toLocaleDateString(T.loc,{month:'long',year:'numeric'}),q:paid.filter(x=>x.paid.startsWith(k))}});
+  const row=(l,a)=>`<div class="item"><span class="grow">${l}</span><b style="font-size:18px;text-align:right">${totals(a,'<br>')}</b></div>`;
+  const cs=used(paid);
+  $('list').innerHTML=row(T.rMonth,months[0].q)+row(T.rTotal,paid)+row(T.rWait,yes.filter(x=>!x.paid))+(cs.length?cs:[cur]).map(c=>{const vs=months.map(m=>total(m.q,c)),max=Math.max(1,...vs);
+   return `<h2 style="font:600 22px 'Cormorant Garamond',Georgia,serif;margin-top:20px">${T.rSix} · ${CURS[c]}</h2>`+months.map((m,i)=>`<div style="padding:8px 0"><div class="row"><small>${m.l}</small><small>${money(vs[i],c)}</small></div><div style="height:8px;border-radius:4px;background:var(--gold);width:${vs[i]/max*100}%"></div></div>`).join('')}).join('');return}
+ if(home){
+  $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.pT;$('note').textContent=T[mode==='demo'?'svcDemo':'svcOwn'];$('seg').style.display=$('chips').style.display='none';
+  [...$('nav').children].forEach((b,i)=>b.className=i===0?'on':'');
+  const card=(go,l,v)=>`<button class="item" data-go="${go}"><span class="grow">${l}</span><b style="font-size:20px;text-align:right">${v}</b></button>`;
+  const dl=data().filter(c=>c.rd&&c.rd<=day(0)).sort((a,b)=>a.rd.localeCompare(b.rd));
+  $('list').innerHTML=card(1,T.pCust,data().length)+card(1,T.pActive,data().filter(c=>c.status==='active').length)+card(2,T.pWait,quotes().filter(x=>x.status==='sent').length)+card(2,T.pSum,totals(quotes().filter(x=>x.status==='yes'),'<br>'))+`<h2 style="font:600 22px 'Cormorant Garamond',Georgia,serif;margin-top:20px">${T.pDue}</h2>`+(dl.map(c=>`<button class="item" data-c="${c.id}"><span class="grow"><b>${esc(c.name)}</b><small>${esc(c.rn)}</small><small>${due(c.rd)}</small></span></button>`).join('')||`<p class="note">${T.pNone}</p>`);return}
+ const s2=tab===2&&sub==='s';
+ $('seg').innerHTML=tab===2?['q','s'].map(k=>`<button data-v="${k}" class="${k===sub?'on':''}">${k==='q'?T.myQ:T.myS}</button>`).join(''):'';$('seg').style.display=tab===2?'':'none';
+ if(tab===2&&sub==='q'){
+  $('mode').textContent=T[mode]+' ⇄';document.querySelector('h1').textContent=T.qTitle;$('add').textContent=T.qAdd;$('q').placeholder=T.qSearch;$('chips').style.display='';
+  $('note').textContent=T.qNote+' '+T[mode==='demo'?'svcDemo':'svcOwn']+' '+T.total+': '+totals(quotes().filter(x=>x.status==='yes'),' + ');
+  [...$('nav').children].forEach((b,i)=>b.className=i===tab?'on':'');
+  $('chips').innerHTML=['all',...QS].map(s=>`<button data-f="${s}" class="${s===qf?'on':''}">${T[s]} ${quotes().filter(x=>s==='all'||x.status===s).length}</button>`).join('');
+  const k=low($('q').value.trim());
+  $('list').innerHTML=quotes().filter(x=>(qf==='all'||x.status===qf)&&low(x.cust+' '+x.service).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.cust)}</b><small>${esc(x.service)}</small><small>${new Date(x.date).toLocaleDateString(T.loc)}</small></span><span style="text-align:right"><b>${money(x.price,x.cur)}</b><br><span class="st">${T[x.status]}</span></span></button>`).join('')||`<p class="note">${quotes().length?T.none:T.qEmpty}</p>`;return}
+ $('chips').style.display='';
+ $('mode').textContent=T[mode]+' ⇄';$('note').textContent=s2?T[mode==='demo'?'svcDemo':'svcOwn']:tm?(teams.length?T.teamNote(teams.map(bizOf).join(', ')):T.sWait):T[mode+'Note'];
+ document.querySelector('h1').textContent=s2?T.svcTitle:T.title;$('add').textContent=s2?T.svcAdd:T.add;$('q').placeholder=s2?T.svcSearch:T.search;$('chips').style.display=s2?'none':'';
+ [...$('nav').children].forEach((b,i)=>b.className=i===tab?'on':'');
+ if(s2){const k=low($('q').value.trim());$('list').innerHTML=svc().filter(x=>low(x.name).includes(k)).map(x=>`<button class="item" data-id="${x.id}"><span class="grow"><b>${esc(x.name)}</b></span><b>${money(x.price,x.cur)}</b></button>`).join('')||`<p class="note">${svc().length?T.none:T.svcEmpty}</p>`;return}
+ $('chips').innerHTML=['all','follow',...STATUS].map(s=>`<button data-f="${s}" class="${s===filter?'on':''}">${T[s]} ${s==='all'?data().length:data().filter(c=>s==='follow'?c.rd:c.status===s).length}</button>`).join('');
+ const q=low($('q').value.trim());
+ const rows=data().filter(c=>(filter==='all'||(filter==='follow'?c.rd:c.status===filter))&&low(c.name+' '+c.phone+' '+c.service).includes(q));
+ if(filter==='follow')rows.sort((a,b)=>a.rd.localeCompare(b.rd));
+ $('list').innerHTML=rows.map(c=>`<button class="item" data-id="${c.id}"><span class="av">${esc(c.name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toLocaleUpperCase('tr'))}</span><span class="grow"><b>${esc(c.name)}</b><small>${esc(c.service)}</small>${c.rd?`<small>${due(c.rd)}</small>`:''}</span><span class="st">${T[c.status]}</span></button>`).join('')||`<p class="note">${data().length?T.none:tm?(teams.length?T.teamEmpty:''):T.empty}</p>`;
+}
+const open=html=>{$('panel').innerHTML=html;$('sheet').style.display='flex'}, close=()=>$('sheet').style.display='none';
+function detail(c){const ro=mode==='team';
+ open(`<h2>${esc(c.name)}</h2><span class="st">${T[c.status]}</span>${['phone','service','memo'].map(k=>`<label>${T[k]}</label><div>${esc(c[k])||'-'}</div>`).join('')}
+ ${c.rd?`<label>${due(c.rd)}</label><div>${esc(c.rn)||'-'}</div><div class="actions" style="margin-top:10px">${ro?'':`<button class="line" id="f">${T.fdone}</button>`}<button class="line" id="k">${T.cal}</button></div>`:''}
+ <div class="actions">${ro?'':`<button class="gold" id="e">${T.edit}</button><button class="line" id="d">${T.del}</button>`}<button class="line" id="x">${T.close}</button></div>`);
+ $('x').onclick=close;if(c.rd)$('k').onclick=()=>calSheet(c);if(ro)return;
+ $('e').onclick=()=>form(c);if(c.rd)$('f').onclick=()=>{c.rd=c.rn='';close();persist(T.fdoneMsg)};
+ let armed=false;$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}data().splice(data().indexOf(c),1);close();persist(T.deleted)};
+}
+// ---- TAKVİM HATIRLATMASI: takvim dosyası telefonda oluşturulur, hiçbir sunucuya gönderilmez. ----
+// iPhone takvimi yalnızca Safari'den açtığı için ana ekran uygulaması bilgiyi Safari'ye "#cal=" ile aktarır; # sonrası internete gitmez.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SAFARI=IOS&&!navigator.standalone&&!/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|GSA\/|DuckDuckGo/.test(navigator.userAgent);
+function ics(v){
+ const tx=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[;,]/g,'\\$&'),pad=n=>String(n).padStart(2,'0');
+ const stamp=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+ const a=new Date(v.d+'T'+v.h),b=new Date(a.getTime()+15*60000),enc=new TextEncoder();
+ const fold=l=>{let out='',n=0;for(const ch of l){const k=enc.encode(ch).length;if(n+k>73){out+='\r\n ';n=1}out+=ch;n+=k}return out};
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ARVION//Follow-up//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+tx(v.i)+'-'+stamp(a)+'@arvion','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),
+  'DTSTART:'+stamp(a),'DTEND:'+stamp(b),'SUMMARY:'+tx(v.s),'DESCRIPTION:'+tx(v.n),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:'+tx(v.s),'END:VALARM','END:VEVENT','END:VCALENDAR',''].map(fold).join('\r\n');
+}
+const icsFile=v=>new File([ics(v)],'ARVION-'+v.d+'.ics',{type:'text/calendar'});
+function saveFile(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function openIcs(v){const u=URL.createObjectURL(new Blob([ics(v)],{type:'text/calendar;charset=utf-8'}));location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function calSheet(c){
+ open(`<h2>${T.cal}</h2><p style="margin-top:8px;font-weight:600">${esc(c.name)}</p><p>${new Date(c.rd+'T12:00').toLocaleDateString(T.loc,{day:'numeric',month:'long',year:'numeric',weekday:'long'})}</p>${c.rn?`<small>${esc(c.rn)}</small>`:''}<label for="k_h">${T.calH}</label><input id="k_h" type="time" style="min-height:46px" value="09:00"><p class="note">${T.calI} ${T.calN}</p>${IOS&&!SAFARI?`<button id="k_a" style="width:100%;text-decoration:underline;font-size:14px">${T.calAlt}</button>`:''}<div class="actions"><button class="line" id="x">${T.close}</button><button class="gold" id="k_g">${T.cal}</button></div>`);
+ const val=()=>{const h=$('k_h').value||'09:00';if(new Date(c.rd+'T'+h)<=new Date()){toast(T.calPast,6000);return null}return{i:c.id,s:T.calS(c.name),n:c.rn||'',d:c.rd,h}};
+ $('x').onclick=close;
+ $('k_g').onclick=()=>{const v=val();if(!v)return;
+  if(SAFARI)return openIcs(v);
+  if(!IOS)return saveFile(icsFile(v));
+  location.href='x-safari-'+location.origin+location.pathname+'#cal='+encodeURIComponent(JSON.stringify({...v,l:T===TEXT.en?'en':'tr'}))};
+ if($('k_a'))$('k_a').onclick=async()=>{const v=val();if(!v)return;const f=icsFile(v);
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast(T.calBad,5000)}}else saveFile(f)};
+}
+// Safari'de açılan küçük köprü sayfası: yalnızca "Takvimi aç" düğmesini gösterir.
+function readCal(){
+ if(!location.hash.startsWith('#cal='))return;
+ let v;try{v=JSON.parse(decodeURIComponent(location.hash.slice(5)))}catch(e){}
+ history.replaceState(null,'',location.pathname);
+ if(!v||!/^\d{4}-\d\d-\d\d$/.test(v.d)||!/^\d\d:\d\d$/.test(v.h)||isNaN(new Date(v.d+'T'+v.h)))return;
+ v={i:String(v.i||'').slice(0,60),s:String(v.s||'').slice(0,200),n:String(v.n||'').slice(0,1000),d:v.d,h:v.h,l:v.l};
+ const L=v.l==='en'?TEXT.en:TEXT.tr,old=$('bridge');if(old)old.remove();
+ const b=document.createElement('div');b.id='bridge';
+ b.style.cssText='position:fixed;inset:0;z-index:20;background:var(--navy);color:#f7f4ee;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;text-align:center;overflow-y:auto';
+ b.innerHTML=`<div class="brand">ARVION</div><p style="font-size:19px;font-weight:700">${esc(v.s)}</p><p>${new Date(v.d+'T'+v.h).toLocaleString(L.loc,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><button class="gold" style="min-height:52px">${L.calGo}</button><p style="font-size:14px;opacity:.8">${L.calBack}</p>`;
+ b.querySelector('button').onclick=()=>IOS?openIcs(v):saveFile(icsFile(v));
+ document.body.append(b);
+}
+readCal();window.addEventListener('hashchange',readCal);
+function form(c){
+ const v=c||{status:'lead'};
+ open(`<h2>${c?T.edit:T.add.slice(2)}</h2>${['name','phone','service'].map(k=>`<label for="f_${k}">${T[k]}</label><input id="f_${k}" type="${k==='phone'?'tel':'text'}" value="${esc(v[k])}">`).join('')}
+ <label for="f_status">${T.status}</label><select id="f_status">${STATUS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select>
+ <label for="f_memo">${T.memo}</label><textarea id="f_memo" rows="2">${esc(v.memo)}</textarea>
+ <label for="f_rd">${T.rd}</label><input id="f_rd" type="date" style="min-height:46px" value="${esc(v.rd)}"><label for="f_rn">${T.rn}</label><input id="f_rn" value="${esc(v.rn)}">
+ <div class="actions"><button class="line" id="x">${T.cancel}</button><button class="gold" id="s">${T.save}</button></div>`);
+ $('x').onclick=close;
+ $('s').onclick=()=>{const n={};['name','phone','service','status','memo','rd','rn'].forEach(k=>n[k]=$('f_'+k).value.trim());
+  if(!n.name)return toast(T.need);
+  if(c){if(c.name!==n.name)quotes().forEach(x=>{if(x.cust===c.name)x.cust=n.name});Object.assign(c,n)}else{data().unshift({id:crypto.randomUUID(),...n});filter='all';$('q').value=''}
+  close();persist(T.saved)};
+}
+$('q').oninput=render;
+const curSel=(id,v)=>`<label for="${id}">${T.curQ}</label><select id="${id}">${Object.keys(CURS).map(c=>`<option value="${c}" ${c===((v&&v.cur)||cur)?'selected':''}>${CURS[c]}</option>`).join('')}</select>`;
+function svcForm(x){
+ open(`<h2>${x?T.svcEdit:T.svcAdd.slice(2)}</h2><label for="s_name">${T.svcName}</label><input id="s_name" value="${esc(x&&x.name)}"><label for="s_price">${T.price}</label><input id="s_price" type="number" inputmode="decimal" min="0" value="${x?x.price:''}">${curSel('s_cur',x)}<div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ $('x').onclick=close;
+ let armed=false;if(x)$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}svc().splice(svc().indexOf(x),1);close();persist(T.deleted)};
+ $('s').onclick=()=>{const name=$('s_name').value.trim(),raw=$('s_price').value,price=Number(raw),c=$('s_cur').value;
+  if(!name||raw===''||!(price>=0))return toast(T.svcNeed);
+  if(x)Object.assign(x,{name,price,cur:c});else{svc().unshift({id:crypto.randomUUID(),name,price,cur:c});$('q').value=''}
+  close();persist(T.saved)};
+}
+function quoteForm(x){
+ if(!x&&(!data().length||!svc().length))return toast(T.qFirst);
+ const v=x||{status:'draft'};
+ const opts=(list,cur)=>(cur&&!list.includes(cur)?[cur,...list]:list).map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
+ const first=`<option value="">${T.pick}</option>`;
+ open(`<h2>${x?T.qEdit:T.qAdd.slice(2)}</h2>${x?`<button type="button" class="gold" id="t_sh" style="width:100%;margin-top:10px">${T.share}</button>`:''}<label for="t_c">${T.customer}</label><select id="t_c">${first}${opts(data().map(c=>c.name),v.cust)}</select><label for="t_s">${T.service}</label><select id="t_s">${first}${opts(svc().map(s=>s.name),v.service)}</select><label for="t_p">${T.price}</label><input id="t_p" type="number" inputmode="decimal" min="0" value="${x?x.price:''}">${curSel('t_cur',v)}<label for="t_st">${T.status}</label><select id="t_st">${QS.map(s=>`<option value="${s}" ${s===v.status?'selected':''}>${T[s]}</option>`).join('')}</select><label for="t_pd">${T.paidOn}</label><input id="t_pd" type="date" style="min-height:46px" value="${esc(v.paid)}"><button type="button" class="line" id="t_now" style="width:100%;margin-top:8px">${T.paidNow}</button><label for="t_m">${T.memo}</label><textarea id="t_m" rows="2">${esc(v.memo)}</textarea><div class="actions"><button class="line" id="x">${T.cancel}</button>${x?`<button class="line" id="d">${T.del}</button>`:''}<button class="gold" id="s">${T.save}</button></div>`);
+ if(x){const vals=()=>['c','s','p','cur','st','pd','m'].map(k=>$('t_'+k).value).join('|'),was=vals();$('t_sh').onclick=()=>vals()!==was?toast(T.dirty):shareQuote(x)}
+ $('t_now').onclick=()=>{$('t_pd').value=day(0);$('t_st').value='yes'};
+ $('t_s').onchange=()=>{const f=svc().find(s=>s.name===$('t_s').value);if(f){$('t_p').value=f.price;$('t_cur').value=f.cur}};
+ $('x').onclick=close;
+ let armed=false;if(x)$('d').onclick=()=>{if(!armed){armed=true;$('d').textContent=T.sure;return}quotes().splice(quotes().indexOf(x),1);close();persist(T.deleted)};
+ $('s').onclick=()=>{const n={cust:$('t_c').value,service:$('t_s').value,price:Number($('t_p').value),cur:$('t_cur').value,status:$('t_st').value,paid:$('t_pd').value,memo:$('t_m').value.trim()};
+  if(!n.cust||!n.service||$('t_p').value===''||!(n.price>=0))return toast(T.qNeed);
+  if(n.paid&&(n.status!=='yes'||n.paid>day(0)))return toast(T.paidBad);
+  if(x)Object.assign(x,n);else{quotes().unshift({id:crypto.randomUUID(),date:new Date().toISOString(),...n});qf='all';$('q').value=''}
+  close();persist(T.saved)};
+}
+function shareQuote(x){
+ open(`<h2>${T.shT}</h2><label for="h_t">${T.shI}</label><textarea id="h_t" rows="10">${esc(T.msg(x,money(x.price,x.cur),bizName()))}</textarea><button class="line" id="h_p" style="width:100%;margin-top:10px">${T.pdf}</button>${x.status==='draft'?`<button class="line" id="h_m" style="width:100%;margin-top:10px;display:none">${T.mark}</button>`:''}<div class="actions"><button class="line" id="x">${T.close}</button><button class="line" id="h_c">${T.copy}</button><button class="gold" id="h_g">${T.shGo}</button></div>`);
+ const done=()=>{if($('h_m'))$('h_m').style.display=''};
+ const copy=async()=>{try{await navigator.clipboard.writeText($('h_t').value);toast(T.copied);done()}catch(e){toast(T.noCopy,5000)}};
+ $('x').onclick=close;$('h_p').onclick=()=>pdfSheet(x);$('h_c').onclick=copy;
+ $('h_g').onclick=async()=>{if(!navigator.share)return copy();try{await navigator.share({text:$('h_t').value});done()}catch(e){if(e.name!=='AbortError')copy()}};
+ if($('h_m'))$('h_m').onclick=()=>{x.status='sent';close();persist(T.saved)};
+}
+// ---- PDF TEKLİF: sayfa çizilir ve telefonda PDF'e çevrilir; hiçbir sunucuya gönderilmez. ----
+const SERIF='"Cormorant Garamond",Georgia,serif', SANS='Manrope,-apple-system,sans-serif';
+async function drawQuote(x,desc){
+ const W=1654,H=2339,M=150,R=W-M,c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d'),biz=bizName(),price=money(x.price,x.cur),all=[biz,price,x.cust,x.service,desc,T.pTitle,'ğışçöüİĞŞ₺'].join(' ');
+ await Promise.all(['600 60px '+SERIF,'400 34px '+SANS,'600 34px '+SANS,'700 34px '+SANS].map(f=>document.fonts.load(f,all).catch(()=>{})));
+ const text=(t,X,Y,font,color,align='left')=>{g.font=font;g.fillStyle=color;g.textAlign=align;g.fillText(t,X,Y)};
+ const wrap=(t,font,w)=>{g.font=font;const out=[];String(t).split('\n').forEach(p=>{let l='';p.split(' ').forEach(word=>{
+   while(g.measureText(word).width>w){let n=word.length;while(n>1&&g.measureText(word.slice(0,n)).width>w)n--;if(l){out.push(l);l=''}out.push(word.slice(0,n));word=word.slice(n)}
+   const k=l?l+' '+word:word;if(g.measureText(k).width>w){out.push(l);l=word}else l=k});out.push(l)});return out};
+ const rule=(y,col='#e4ddcf',h=2)=>{g.fillStyle=col;g.fillRect(M,y,R-M,h)};
+ const NAVY='#101d33',GOLD='#c9ae7c',MUTED='#687083';
+ g.fillStyle='#fffdf9';g.fillRect(0,0,W,H);
+ g.fillStyle=NAVY;g.fillRect(0,0,W,430);g.fillStyle=GOLD;g.fillRect(0,430,W,6);
+ if(biz){let z=92;do{g.font=`600 ${z}px ${SERIF}`;z-=4}while(z>44&&g.measureText(biz).width>R-M);text(biz,M,215,g.font,GOLD);if(g.measureText(biz).width>R-M){g.fillStyle=NAVY;g.fillRect(R,0,W-R,430)}}
+ text(T.pTitle,M,biz?325:270,`600 ${biz?60:110}px ${SERIF}`,'#f7f4ee');
+ let y=560;
+ text(T.pTo,M,y,'400 30px '+SANS,MUTED);text(T.pDate,R,y,'400 30px '+SANS,MUTED,'right');
+ y+=62;text(new Date(x.date).toLocaleDateString(T.loc,{day:'numeric',month:'long',year:'numeric'}),R,y,'600 38px '+SANS,NAVY,'right');
+ wrap(x.cust,'700 46px '+SANS,860).slice(0,3).forEach(l=>{text(l,M,y,'700 46px '+SANS,NAVY);y+=60});
+ y+=90;text(T.service,M,y,'600 30px '+SANS,MUTED);text(T.pAmount,R,y,'600 30px '+SANS,MUTED,'right');
+ y+=28;rule(y,GOLD,4);y+=78;
+ text(price,R,y,'600 40px '+SANS,NAVY,'right');const pw=g.measureText(price).width;
+ wrap(x.service,'600 40px '+SANS,R-M-pw-60).slice(0,4).forEach(l=>{text(l,M,y,'600 40px '+SANS,NAVY);y+=56});
+ y+=10;rule(y);y+=100;
+ text(T.pTotal,M,y,`600 60px ${SERIF}`,NAVY);text(price,R,y,'700 62px '+SANS,NAVY,'right');
+ y+=130;
+ if(desc){text(T.pDesc,M,y,'600 30px '+SANS,MUTED);y+=62;let z=36,ls;do{ls=wrap(desc,`400 ${z}px ${SANS}`,R-M);if(ls.length*z*1.5<=H-230-y)break;z-=2}while(z>14);ls.forEach(l=>{text(l,M,y,`400 ${z}px ${SANS}`,NAVY);y+=z*1.5})}
+ rule(H-170);text(T.pFoot,M,H-105,'400 28px '+SANS,MUTED);
+ return c;
+}
+async function toPdf(c){
+ const jpg=new Uint8Array(await (await new Promise(ok=>c.toBlob(ok,'image/jpeg',.93))).arrayBuffer());
+ const enc=new TextEncoder(),parts=[],off=[];let n=0;const put=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);n+=b.length};
+ const page='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+ put('%PDF-1.4\n');
+ ['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
+  [`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`,jpg,'\nendstream'],
+  `<</Length ${page.length}>>\nstream\n${page}\nendstream`].forEach((o,i)=>{off.push(n);put(`${i+1} 0 obj\n`);[].concat(o).forEach(put);put('\nendobj\n')});
+ const at=n;put('xref\n0 6\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${at}\n%%EOF\n`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+function pdfSheet(x){
+ open(`<h2>${T.pdfT}</h2><div style="text-align:center;margin-top:10px;min-height:44vh"><img id="p_i" alt="${T.pdfT}" style="max-width:100%;height:44vh;border:1px solid var(--line);visibility:hidden"></div><label for="p_d">${T.pdfI}</label><textarea id="p_d" rows="3" maxlength="800" placeholder="${T.pdfH}"></textarea>${x.status==='draft'?`<button class="line" id="h_m" style="width:100%;margin-top:10px;display:none">${T.mark}</button>`:''}<div class="actions"><button class="line" id="x">${T.close}</button><button class="gold" id="p_g" disabled>${T.pdfGo}</button></div>`);
+ const img=$('p_i'),btn=$('p_g'),box=$('p_d'),mark=$('h_m');let file=null,turn=0,wait;
+ const make=async()=>{const my=++turn;file=null;btn.disabled=true;btn.style.opacity=.5;
+  try{const c=await drawQuote(x,box.value.trim()),b=await toPdf(c);if(my!==turn)return;
+   file=new File([b],(T.pTitle+' '+x.cust).replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,60)+'.pdf',{type:'application/pdf'});
+   img.src=c.toDataURL('image/jpeg',.8);img.style.visibility='';btn.disabled=false;btn.style.opacity=1}
+  catch(e){if(my===turn)toast(T.pdfBad,5000)}};
+ box.oninput=()=>{turn++;file=null;btn.disabled=true;btn.style.opacity=.5;clearTimeout(wait);wait=setTimeout(make,500)};
+ $('x').onclick=close;
+ btn.onclick=async()=>{if(!file)return;const done=()=>{if(mark)mark.style.display=''};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});done()}catch(e){if(e.name!=='AbortError')toast(T.pdfBad,5000)}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);done()};
+ if(mark)mark.onclick=()=>{x.status='sent';close();persist(T.saved)};
+ make();
+}
+// ---- YEDEK: Excel dosyası telefonda oluşturulur. ----
+function zip(files){
+ const enc=new TextEncoder(),tab=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+ const crc=b=>{let c=-1;for(const x of b)c=tab[(c^x)&255]^(c>>>8);return(c^-1)>>>0};
+ const rec=(sig,vals)=>{const v=new DataView(new ArrayBuffer(4+vals.reduce((a,x)=>a+x[0],0)));v.setUint32(0,sig,true);let p=4;for(const [z,x] of vals){z===2?v.setUint16(p,x,true):v.setUint32(p,x,true);p+=z}return new Uint8Array(v.buffer)};
+ const out=[],dir=[];let at=0,dl=0;
+ for(const [name,txt] of files){const n=enc.encode(name),d=enc.encode(txt),c=crc(d),common=[[2,20],[2,2048],[2,0],[2,0],[2,33],[4,c],[4,d.length],[4,d.length],[2,n.length],[2,0]];
+  const h=rec(0x04034b50,common),e=rec(0x02014b50,[[2,20],...common,[2,0],[2,0],[2,0],[4,0],[4,at]]);
+  out.push(h,n,d);dir.push(e,n);at+=h.length+n.length+d.length;dl+=e.length+n.length}
+ return [...out,...dir,rec(0x06054b50,[[2,0],[2,0],[2,files.length],[2,files.length],[4,dl],[4,at],[2,0]])];
+}
+function xlsx(sheets){
+ const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',D='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/',CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const clean=t=>esc(String(t??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,''));
+ const cell=(v,b)=>typeof v==='number'?`<c><v>${v}</v></c>`:`<c t="inlineStr"${b?' s="1"':''}><is><t xml:space="preserve">${clean(v)}</t></is></c>`;
+ const sheet=rows=>`${X}<worksheet xmlns="${M}"><cols><col min="1" max="${rows[0].length}" width="22" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>`<row>${r.map(v=>cell(v,!i)).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ const files=[['[Content_Types].xml',`${X}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT}worksheet+xml"/>`).join('')}</Types>`],
+  ['_rels/.rels',`${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${D}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',`${X}<workbook xmlns="${M}" xmlns:r="${D}"><sheets>${sheets.map((s,i)=>`<sheet name="${clean(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+  ['xl/_rels/workbook.xml.rels',`${X}<Relationships xmlns="${P}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${D}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId99" Type="${D}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',`${X}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0" xfId="0"/><xf fontId="1" xfId="0" applyFont="1"/></cellXfs></styleSheet>`],
+  ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheet(s[1])])];
+ return new Blob(zip(files),{type:CT+'sheet'});
+}
+$('bak').onclick=async()=>{
+ open(`<h2>${T.bakT}</h2><p id="b_n" style="margin-top:10px;font-weight:600">${T.bakW}</p><p class="note">${T.bakI}</p><div class="actions"><button class="line" id="x">${T.close}</button><button class="gold" id="b_g" disabled style="opacity:.5">${T.bakGo}</button></div>`);
+ $('x').onclick=close;const btn=$('b_g'),info=$('b_n');let file;
+ try{await chain;await stockChain;await load();const goods=await readStock();
+  const d=x=>x?iso(new Date(x)):'';
+  const b=xlsx([[T.cs,[[T.name,T.phone,T.service,T.status,T.fDate,T.rn,T.memo],...own.map(c=>[c.name,c.phone,c.service,T[c.status],c.rd,c.rn,c.memo])]],
+   [T.svcTitle,[[T.svcName,T.price,T.curQ],...ownSvc.map(s=>[s.name,s.price,s.cur])]],
+   [T.qTitle,[[T.customer,T.service,T.amt,T.curQ,T.status,T.date,T.paidD,T.memo],...ownQ.map(q=>[q.cust,q.service,q.price,q.cur,T[q.status],d(q.date),q.paid,q.memo])]],
+   [T.s_stock,[[T.stName,T.stQty],...goods.map(g=>[g.name,g.qty])]]]);
+  file=new File([b],'ARVION-'+(T===TEXT.en?'backup':'yedek')+'-'+day(0)+'.xlsx',{type:b.type});
+  render();info.textContent=T.bakOk(own.length,ownSvc.length,ownQ.length,goods.length);btn.disabled=false;btn.style.opacity=1}
+ catch(e){info.textContent=T.bakBad;return}
+ btn.onclick=async()=>{
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast(T.bakBad,5000)}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+};
+// ---- HESAP SİLME: veritabanındaki delete_my_account işlemi yalnızca giriş yapan kişiyi siler. ----
+$('del').onclick=()=>{
+ open(`<h2>${T.delA}</h2><p style="margin-top:10px;font-weight:600;overflow-wrap:anywhere">${esc(session.m)}</p><p>${T.delN(own.length,ownSvc.length,ownQ.length,mode==='own'?stockRows.length:0)}</p><p class="note" style="font-size:14px">${T.delI}</p><button class="line" id="d_b" style="width:100%">${T.delB}</button><label for="d_w">${T.delL}</label><input id="d_w" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><div class="actions"><button class="line" id="x">${T.cancel}</button><button id="d_g" disabled style="opacity:.4;background:#b3403a;color:#fff;border-radius:10px;font-weight:700">${T.delGo}</button></div>`);
+ const w=$('d_w'),g=$('d_g'),up=t=>t.trim().toUpperCase().replace(/İ/g,'I'),ok=()=>up(w.value)===up(T.delW);
+ $('x').onclick=close;$('d_b').onclick=()=>$('bak').onclick();
+ w.oninput=()=>{g.disabled=!ok();g.style.opacity=ok()?1:.4};
+ g.onclick=async()=>{if(!ok())return;g.disabled=w.disabled=$('x').disabled=$('d_b').disabled=true;g.textContent=T.delP;
+  try{await chain;await api('POST','rpc/delete_my_account',{});signOut();$('l_mail').value=$('l_pass').value='';toast(T.delOk,9000)}
+  catch(e){close();toast(T.delBad,9000)}};
+};
+$('biz_s').onclick=async()=>{const n=$('biz').value.trim();$('biz').blur();
+ if(mode==='demo'){demoBiz=n;render();return toast(T.saved)}
+ $('biz_s').disabled=true;toast(T.saving);
+ try{await profile(n);render();toast(T.saved)}catch(e){toast(T.fail)}
+ $('biz_s').disabled=false};
+$('seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){sub=b.dataset.v;$('q').value='';render()}};
+$('add').onclick=()=>tab===6?stockForm():tab===2?(sub==='s'?svcForm():quoteForm()):form();
+$('mode').onclick=()=>{if(mode==='demo'&&!session){$('login').style.display='flex';return}mode=mode==='demo'?'own':'demo';filter='all';$('q').value='';loadStock();render()};
+$('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){if(tab===2)qf=b.dataset.f;else filter=b.dataset.f;render()}};
+$('list').onclick=e=>{if(tab===6){const b=e.target.closest('button');if(!b)return;const d=b.dataset,x=stock().find(v=>v.id==(d.sk||d.se));
+  if('sr' in d){stockState='wait';render();return loadStock()}if(x)d.sd?stockAdd(x,Number(d.sd)):stockForm(x);return}
+ const g=e.target.closest('[data-go]');if(g){tab=Number(g.dataset.go);sub='q';qf=filter='all';$('q').value='';return render()}
+ const f=e.target.closest('[data-c]');if(f)return detail(data().find(c=>c.id==f.dataset.c));
+ const b=e.target.closest('[data-id]');if(!b)return;tab===2?(sub==='s'?svcForm(svc().find(x=>x.id==b.dataset.id)):quoteForm(quotes().find(x=>x.id==b.dataset.id))):detail(data().find(c=>c.id==b.dataset.id))};
+$('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
+$('nav').onclick=e=>{const i=[...$('nav').children].indexOf(e.target);if(i>-1&&i<4){tab=i;$('q').value='';render()}else if(i>-1)toast(T.soon)};
+$('l_role').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;setRole(b.dataset.r,b.dataset.r!=='client'&&!session);notice='';paintLogin()};
+$('l_skip').onclick=()=>{if(recovery){recovery=null;$('l_pass').value=$('l_pass2').value='';if(session)enter(true).catch(()=>toast(T.lnet));return paintLogin()}if(joining)return setJoin(false);mode='demo';$('login').style.display='none';render()};
+$('l_go').onclick=async()=>{eye(false);if(recovery)return newPassword();if(joining)return signUp();if(!role)setRole('admin');const email=$('l_mail').value.trim(),password=$('l_pass').value;
+ if(!email||!password)return toast(T.lbad);
+ $('l_go').disabled=true;
+ try{await auth('password',{email,password});$('l_pass').value='';notice='';await enter()}catch(e){if(e.code==='email_not_confirmed')await resend(email);else toast(e.status===400?T.lcbad:e.status===429?T.fLimit:T.lnet,e.status===429?6000:2500)}
+ $('l_go').disabled=false};
+$('out').onclick=()=>signOut();
+// ---- YENİ HESAP ----
+const HOME='https://arvionapp.github.io/arvion/';
+const send=(path,body)=>fetch(SB+'/auth/v1/'+path+'?redirect_to='+encodeURIComponent(HOME),{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+function setJoin(on){joining=on;notice='';$('l_pass').value=$('l_pass2').value='';$('l_ok').checked=false;paintLogin()}
+$('l_join').onclick=()=>setJoin(true);
+async function signUp(){const email=$('l_mail').value.trim(),password=$('l_pass').value;
+ if(!/^\S+@\S+\.\S+$/.test(email))return toast(T.jMail);
+ if(password.length<8)return toast(T.nShort);if(password!==$('l_pass2').value)return toast(T.nDiff);
+ if(!$('l_ok').checked)return toast(T.jNeed);
+ $('l_go').disabled=true;
+ try{const r=await send('signup',{email,password});
+  if(r.ok){const j=await r.json();setJoin(false);
+   if(j.access_token){if(!role)setRole('admin');await auth('password',{email,password});await enter()}else{notice='jSent';paintLogin();$('login').scrollTop=0}
+  }else{const c=await code(r);toast(c==='signup_disabled'||c==='email_provider_disabled'?T.jOff:c==='user_already_exists'||c==='email_exists'?T.jHave:c==='weak_password'?T.nWeak:c==='email_address_invalid'||c==='validation_failed'?T.jMail:c==='email_address_not_authorized'?T.fNoAuth:r.status===429?T.fLimit:T.jFail,7000)}
+ }catch(e){toast(T.lnet)}
+ $('l_go').disabled=false}
+async function resend(email){let ok=false;try{ok=(await send('resend',{type:'signup',email})).ok}catch(e){}toast(ok?T.jWait:T.jWait2,9000)}
+// Gizlilik metnine gidip dönünce kayıt ekranı ve e-posta kalsın (şifre saklanmaz).
+$('login').addEventListener('click',e=>{if(joining&&e.target.closest('a'))try{sessionStorage.setItem('arvion_join',$('l_mail').value)}catch(_){}});
+// ---- ŞİFRE YENİLEME ----
+async function code(r){try{const j=await r.json();return j.error_code||j.code||''}catch(e){return ''}}
+$('l_forgot').onclick=async()=>{const email=$('l_mail').value.trim();
+ if(!email.includes('@'))return toast(T.fMail);
+ $('l_forgot').disabled=true;
+ try{const r=await fetch(SB+'/auth/v1/recover?redirect_to='+encodeURIComponent('https://arvionapp.github.io/arvion/'),{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify({email})});
+  if(r.ok)toast(T.fSent,9000);else toast(r.status===429?T.fLimit:(await code(r))==='email_address_not_authorized'?T.fNoAuth:T.fFail,9000)}catch(e){toast(T.lnet)}
+ $('l_forgot').disabled=false};
+async function newPassword(){const p=$('l_pass').value;
+ if(p.length<8)return toast(T.nShort);if(p!==$('l_pass2').value)return toast(T.nDiff);
+ $('l_go').disabled=true;const H={apikey:PK,Authorization:'Bearer '+recovery.a,'Content-Type':'application/json'};
+ try{const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:H,body:JSON.stringify({password:p})});
+  if(r.ok){
+   try{await fetch(SB+'/auth/v1/logout?scope=others',{method:'POST',headers:H})}catch(e){}
+   keep(recovery);recovery=null;$('l_pass').value=$('l_pass2').value='';paintLogin();toast(T.nDone,9000);
+   try{await enter(true)}catch(e){}
+  }else{const c=await code(r);if(r.status===401||r.status===403){recovery=null;paintLogin();toast(T.fOld,9000)}else toast(c==='same_password'?T.nSame:c==='weak_password'?T.nWeak:T.nFail,5000)}
+ }catch(e){toast(T.lnet)}
+ $('l_go').disabled=false}
+// Şifreyi göster/gizle: iki şifre kutusunu birlikte değiştirir; ekran her değiştiğinde ve girişte yeniden gizlenir.
+function eye(on){['l_pass','l_pass2'].forEach(i=>$(i).type=on?'text':'password');const b=$('l_eye');b.textContent=on?T.eyeOff:T.eye;b.setAttribute('aria-label',T.eyeL);b.setAttribute('aria-pressed',on)}
+$('l_eye').onclick=()=>eye($('l_pass').type==='password');
+function paintLogin(){eye(false);const n=!!recovery,j=joining&&!n,show=(id,on,d='')=>$(id).style.display=on?d:'none';
+ const c=role==='client'&&!n&&!j;$('l_role').setAttribute('aria-label',T.rlL);document.querySelectorAll('#l_role button').forEach(b=>{b.textContent=T.rl[b.dataset.r];b.setAttribute('aria-pressed',b.dataset.r===(role||'admin'))});
+ show('l_role',!n&&!j);show('l_pbox',!c);show('l_go',!c);show('l_mail',!n&&!c);show('l_forgot',!n&&!j&&!c);show('l_join',!n&&!j&&!c);show('l_pass2',n||j);show('l_okbox',j,'flex');
+ $('l_pass').autocomplete=n||j?'new-password':'current-password';$('l_forgot').textContent=T.forgot;$('l_join').textContent=T.join;$('l_oktext').innerHTML=T.jOk;
+ $('l_pass2').placeholder=j?T.jPass2:T.nPass2;$('l_title').textContent=n?T.n1:j?T.j1:T.l1;$('l_info').textContent=n?T.n1i:j?T.j1i:c?T.cI:notice?T[notice]:role==='staff'?T.sI:T.l1i;$('l_info').style.cssText=(notice||c)&&!n&&!j?'font-size:15px;border:1px solid var(--gold);border-radius:10px;padding:12px':'font-size:13px';
+ $('l_mail').placeholder=T.mail;$('l_pass').placeholder=n?T.nPass:T.pass;$('l_go').textContent=n?T.nGo:j?T.jGo:T.lgo;$('l_skip').textContent=n?T.cancel:j?T.jBack:T.lskip;$('out').textContent=T.logout}
+function applyLang(){document.documentElement.lang=T===TEXT.en?'en':'tr';$('q').placeholder=T.search;$('nav').innerHTML=T.nav.map(n=>`<button>${n}</button>`).join('');document.querySelectorAll('[data-lang]').forEach(x=>x.textContent=T===TEXT.en?'Türkçe':'English');paintLogin();render()}
+document.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{T=T===TEXT.en?TEXT.tr:TEXT.en;try{localStorage.setItem('arvion_lang',T===TEXT.en?'en':'tr')}catch(e){}applyLang()});
+$('cur').value=cur;$('cur').onchange=()=>{cur=$('cur').value;try{localStorage.setItem('arvion_cur',cur)}catch(e){}render()};
+try{const m=sessionStorage.getItem('arvion_join');if(m!==null){sessionStorage.removeItem('arvion_join');if(!session&&!recovery&&!notice){joining=true;$('l_mail').value=m}}}catch(e){}
+applyLang();
+if(oldLink)toast(T.fOld,9000);
+if(session&&!recovery){enter().then(()=>{if(notice)toast(T[notice],6000)}).catch(()=>toast(T.lnet))}
+</script>
+</body>
+</html>
